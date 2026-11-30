@@ -25,7 +25,8 @@
   .c-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
   .c-hero .chip { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px 0 6px; border-radius: 99px; background: #fff; border: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
   .c-hero .chip b { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 99px; background: var(--mint-150); color: var(--forest-800); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-  .c-hero .display { margin-top: 22px; font-size: clamp(40px, 5.6vw, 74px); max-width: 13ch; }
+  .c-hero .display { margin-top: 22px; font-size: clamp(40px, 4vw, 56px); line-height: 1.1; letter-spacing: -0.035em; max-width: none; }
+  .c-hero .display .accent { display: block; }
   .c-hero .display .accent { color: var(--green-500); }
   .c-hero .lead { margin-top: 22px; max-width: 520px; }
   .c-hero .hero-actions { margin-top: 32px; justify-content: flex-start; }
@@ -36,7 +37,7 @@
   /* celular de demonstração */
   .c-stage { position: relative; display: grid; place-items: center; min-height: 600px; }
   .c-stage::before { content: ""; position: absolute; width: 440px; height: 440px; border-radius: 50%; background: radial-gradient(circle, rgba(71,211,152,.35), transparent 68%); filter: blur(10px); }
-  .c-phone { position: relative; width: 318px; padding: 12px; border-radius: 52px; background: #0b1311; box-shadow: 0 50px 90px -30px rgba(6,37,29,.6), 0 0 0 2px #25302c inset; animation: c-float 6s ease-in-out infinite; }
+  .c-phone { position: relative; width: 340px; padding: 12px; border-radius: 52px; background: #0b1311; box-shadow: 0 50px 90px -30px rgba(6,37,29,.6), 0 0 0 2px #25302c inset; animation: c-float 6s ease-in-out infinite; }
   .c-screen { border-radius: 42px; overflow: hidden; background: var(--canvas); padding: 20px 16px 18px; }
   .c-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .c-bar .g { font-size: 12px; color: var(--ink-3); line-height: 1.2; }
@@ -64,8 +65,8 @@
   .c-toast .t .ic { width: 17px; height: 17px; }
   .c-toast b { display: block; color: var(--ink-deep); }
   .c-toast span { color: var(--ink-3); font-size: 12px; }
-  .c-toast.a { left: -12%; top: 7%; animation: c-float 5s ease-in-out -1s infinite; }
-  .c-toast.b { right: -8%; bottom: 6%; animation: c-float 5.5s ease-in-out -3s infinite; }
+  .c-toast.a { left: -4%; top: -3%; animation: c-float 5s ease-in-out -1s infinite; }
+  .c-toast.b { right: -6%; bottom: -1%; animation: c-float 5.5s ease-in-out -3s infinite; }
   @keyframes c-float { 50% { transform: translateY(-10px); } }
 
   /* ---------- Como funciona ---------- */
@@ -113,6 +114,7 @@
   .c-dshell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 36px; opacity: 0; transform: scale(1.03); transition: opacity .5s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
   .c-dshell img.on { opacity: 1; transform: none; }
 
+  @media (max-width: 1180px) { .c-toast.b { right: 0; } }
   @media (max-width: 960px) {
     .c-grid { grid-template-columns: minmax(0, 1fr); }
     .c-stage { min-height: 560px; order: 2; }
@@ -125,7 +127,7 @@
   }
   @media (max-width: 560px) {
     .c-hero { padding-top: 28px; }
-    .c-hero .display { font-size: 34px; line-height: 1.02; max-width: 14ch; margin-top: 16px; }
+    .c-hero .display { font-size: 34px; line-height: 1.14; letter-spacing: -0.03em; max-width: 15ch; margin-top: 16px; }
     .c-hero .lead { font-size: 15.5px; margin-top: 14px; }
     .c-hero .hero-actions { margin-top: 22px; }
     .c-hero .hero-actions .btn { width: 100%; justify-content: space-between; }
@@ -134,8 +136,8 @@
     .c-checks li { font-size: 13.5px; }
     .c-stage { min-height: 0; padding-top: 8px; }
     .c-stage::before { width: 300px; height: 300px; }
-    .c-phone { width: 250px; padding: 9px; border-radius: 42px; }
-    .c-screen { border-radius: 34px; padding: 16px 13px 14px; }
+    .c-phone { width: 272px; padding: 10px; border-radius: 46px; }
+    .c-screen { border-radius: 37px; padding: 17px 14px 15px; }
     .c-bal .v { font-size: 30px; }
     .c-toast { font-size: 12px; padding: 8px 10px 8px 8px; }
     .c-toast { display: none; }
