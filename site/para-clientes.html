@@ -123,7 +123,23 @@
   @media (max-width: 760px) {
     .c-toast.a { left: 0; } .c-toast.b { right: 0; }
   }
-  @media (max-width: 560px) { .c-hero .hero-actions .btn { width: 100%; justify-content: space-between; } .c-hero .chip .ct { display: none; } .c-hero .chip { padding: 0 6px; } }
+  @media (max-width: 560px) {
+    .c-hero { padding-top: 28px; }
+    .c-hero .display { font-size: 34px; line-height: 1.02; max-width: 14ch; margin-top: 16px; }
+    .c-hero .lead { font-size: 15.5px; margin-top: 14px; }
+    .c-hero .hero-actions { margin-top: 22px; }
+    .c-hero .hero-actions .btn { width: 100%; justify-content: space-between; }
+    .c-hero .chip .ct { display: none; } .c-hero .chip { padding: 0 6px; }
+    .c-checks { margin-top: 20px; gap: 8px 14px; }
+    .c-checks li { font-size: 13.5px; }
+    .c-stage { min-height: 0; padding-top: 8px; }
+    .c-stage::before { width: 300px; height: 300px; }
+    .c-phone { width: 250px; padding: 9px; border-radius: 42px; }
+    .c-screen { border-radius: 34px; padding: 16px 13px 14px; }
+    .c-bal .v { font-size: 30px; }
+    .c-toast { font-size: 12px; padding: 8px 10px 8px 8px; }
+    .c-toast { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) { .c-phone, .c-toast { animation: none; } .c-dshell img, .c-dsteps button { transition: none; } .c-dsteps .bar { display: none; } .c-perk:hover { transform: none; } }
 
   /* logo: cubo + nome em duas linhas */
@@ -258,6 +274,25 @@
         <li class="c-step" data-aos="up" style="--aos-delay: 0.08s"><span class="ico"><svg class="ic"><use href="#i-scan"/></svg></span><h3>Escaneie o QR Code</h3><p>Abra o app, toque em escanear e aponte a câmera para o QR Code do cupom.</p></li>
         <li class="c-step dark" data-aos="up" style="--aos-delay: 0.16s"><span class="ico"><svg class="ic"><use href="#i-wallet"/></svg></span><h3>Receba o cashback</h3><p>Quando a nota é confirmada, o valor cai na sua carteira. Na próxima visita, é só usar.</p></li>
       </ol>
+    </div>
+  </section>
+
+  <!-- Gatilhos (AIDA: atenção, interesse, desejo, ação) -->
+  <section class="sec" id="gatilhos">
+    <div class="wrap">
+      <div class="sec-head center">
+        <span class="eyebrow" data-aos="up">Por que começar agora</span>
+        <h2 class="h2" data-aos="words">Cada refeição já pode render</h2>
+        <p class="lead" data-aos="up" style="--aos-delay: 0.2s">Quem usa o cashback não deixa dinheiro para trás.</p>
+      </div>
+      <div class="c-perks">
+        <article class="c-perk" data-aos="up"><span class="tag">Atenção · Perda</span><h3 style="margin-top:14px">Não deixe dinheiro na mesa</h3><p>Cada refeição sem escanear o cupom é cashback que você não recebe. Escanear leva segundos.</p></article>
+        <article class="c-perk" data-aos="up" style="--aos-delay: 0.06s"><span class="tag">Interesse · Reciprocidade</span><h3 style="margin-top:14px">Divida com quem estava com você</h3><p>Sua turma pagou a conta junto? Compartilhe o cashback e todos ganham com você.</p></article>
+        <article class="c-perk" data-aos="up" style="--aos-delay: 0.12s"><span class="tag">Desejo · Progresso</span><h3 style="margin-top:14px">Veja cada passo somar</h3><p>As missões mostram quanto falta para o bônus. Quem vê o progresso quer completar.</p></article>
+        <article class="c-perk" data-aos="up"><span class="tag">Desejo · Prova social</span><h3 style="margin-top:14px">Outras pessoas já usam</h3><p>Restaurantes parceiros já devolvem cashback aos seus clientes. Você também pode começar hoje.</p></article>
+        <article class="c-perk" data-aos="up"><span class="tag">Ação · Confiança</span><h3 style="margin-top:14px">Valor confirmado pela Sefaz</h3><p>O cupom só libera o cashback depois da confirmação da nota. Nada de crédito sem lastro.</p></article>
+        <article class="c-perk hl" data-aos="up" style="--aos-delay: 0.06s"><span class="tag">Ação · Urgência real</span><h3 style="margin-top:14px">Use antes do prazo</h3><p>Cada restaurante define a validade do saldo. Confira a carteira e use o que já é seu.</p></article>
+      </div>
     </div>
   </section>
 
