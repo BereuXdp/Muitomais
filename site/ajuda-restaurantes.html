@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central de ajuda para restaurantes — Muito Mais</title>
+<meta name="description" content="Como o Muito Mais funciona para o seu restaurante: cadastro, regras de cashback, unidades, missões, caixa, garçom, aprovação, clientes, risco, equipe e plano.">
+<link rel="icon" type="image/svg+xml" href="brand/icon.svg">
+<link rel="alternate icon" type="image/png" href="brand/logo-icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+  .ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .h-wrap { max-width: 820px; margin: 0 auto; padding: clamp(36px, 6vw, 72px) var(--gutter) 24px; }
+  .h-chip { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 10px; background: var(--mint-150); color: var(--forest-800); font-size: 14px; font-weight: 700; }
+  .h-wrap h1 { margin-top: 22px; font-size: clamp(34px, 5vw, 54px); line-height: 1.08; font-weight: 800; letter-spacing: -0.04em; color: var(--ink-deep); }
+  .h-sub { margin-top: 14px; font-size: clamp(16.5px, 1.6vw, 19px); line-height: 1.55; color: var(--ink-2); }
+  .h-img-note { margin-top: 8px; font-size: 14.5px; color: var(--ink-3); }
+  .h-search { position: relative; margin-top: 28px; }
+  .h-search .ic { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+  .h-search input { width: 100%; height: 54px; padding: 0 18px 0 48px; border-radius: 16px; border: 1px solid var(--line-strong); background: #fff; font: inherit; font-size: 16px; color: var(--ink-deep); outline: 0; transition: border-color .2s, box-shadow .2s; }
+  .h-search input:focus { border-color: var(--green-500); box-shadow: 0 0 0 4px rgba(15,163,110,.16); }
+  #hMsg { margin-top: 10px; min-height: 22px; font-size: 14.5px; color: var(--ink-3); }
+  .h-toc { margin-top: 22px; padding: 22px 24px; border-radius: 20px; background: var(--mint-50); border: 1px solid var(--mint-150); }
+  .h-toc b { display: block; font-size: 15px; color: var(--ink-deep); }
+  .h-toc ol { margin: 12px 0 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+  .h-toc li { break-inside: avoid; padding: 4px 0; font-size: 16px; color: var(--ink-3); }
+  .h-toc a { color: var(--forest-800); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: rgba(6,95,70,.35); }
+  .h-toc a:hover { text-decoration-color: var(--forest-800); }
+  .h-ctl { display: flex; justify-content: flex-end; margin-top: 18px; }
+  .h-ctl button { height: 44px; padding: 0 20px; border-radius: 99px; border: 1px solid var(--line-strong); background: #fff; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--ink-deep); cursor: pointer; transition: border-color .2s, color .2s; }
+  .h-ctl button:hover { border-color: var(--forest-800); color: var(--forest-800); }
+
+  .hs { border-top: 1px solid var(--line); scroll-margin-top: 96px; }
+  .hs[hidden] { display: none; }
+  .hs-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 26px 0; background: none; border: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+  .hs-head h2 { font-size: clamp(21px, 2.4vw, 26px); font-weight: 800; letter-spacing: -0.03em; color: var(--ink-deep); }
+  .hs-head h2 span { color: var(--ink-3); font-weight: 700; margin-right: 6px; }
+  .hs-head .tg { position: relative; width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--line-strong); transition: background-color .2s, border-color .2s; }
+  .hs-head .tg::before, .hs-head .tg::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.8px; margin: -0.9px 0 0 -6px; border-radius: 2px; background: var(--ink-deep); transition: transform .3s ease; }
+  .hs-head .tg::after { transform: rotate(90deg); }
+  .hs.open .tg::before { transform: rotate(45deg); } .hs.open .tg::after { transform: rotate(-45deg); }
+  .hs-head:hover .tg { border-color: var(--forest-800); }
+  .hs-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+  .hs.open .hs-body { grid-template-rows: 1fr; }
+  .hs-in { overflow: hidden; min-height: 0; }
+  .hs-in > :last-child { margin-bottom: 30px; }
+  .hs-in p { margin-top: 14px; font-size: 16.5px; line-height: 1.65; color: var(--ink-2); }
+  .hs-in h3 { margin-top: 28px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink-deep); }
+  .hs-in b { color: var(--ink-deep); }
+  .bl { margin: 16px 0 0; padding-left: 22px; }
+  .bl li { padding: 5px 0; font-size: 16.5px; line-height: 1.6; color: var(--ink-2); }
+  .bl li::marker { color: var(--green-500); }
+  .st { list-style: none; margin: 18px 0 0; padding: 0; counter-reset: s; display: grid; gap: 10px; }
+  .st li { position: relative; counter-increment: s; padding: 14px 16px 14px 60px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+  .st li::before { content: counter(s); position: absolute; left: 16px; top: 12px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--forest-800); color: #fff; font-size: 14px; font-weight: 800; }
+  .fig { margin: 22px 0 0; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #fff; box-shadow: 0 18px 40px -30px rgba(6,37,29,.4); }
+  .fig img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 11px 16px; font-size: 14px; color: var(--ink-3); text-align: center; background: var(--canvas); border-top: 1px solid var(--line); }
+  .phones { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin-top: 22px; }
+  .ph { margin: 0; width: min(100%, 240px); border-radius: 26px; overflow: hidden; border: 1px solid var(--line); background: #fff; box-shadow: 0 18px 40px -30px rgba(6,37,29,.4); }
+  .ph img { display: block; width: 100%; height: auto; }
+  .ph figcaption { padding: 10px 12px; font-size: 13px; line-height: 1.35; }
+  .defs { margin: 18px 0 0; display: grid; gap: 8px; }
+  .defs > div { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); gap: 14px; align-items: start; padding: 12px 0; border-bottom: 1px dashed var(--line); }
+  .defs > div:last-child { border-bottom: 0; }
+  .defs dt { margin: 0; } .defs dd { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+  .chp { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 12px; border-radius: 99px; background: var(--canvas); border: 1px solid var(--line); font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+  .chp.ok { background: var(--mint-150); border-color: transparent; color: var(--forest-800); }
+  .chp.warn { background: #fff6e0; border-color: transparent; color: #8a5a00; }
+  .chp.err { background: #fdecec; border-color: transparent; color: #a52a2a; }
+  .chp.info { background: #e8f1fc; border-color: transparent; color: #1d5aa6; }
+  .callout { display: flex; gap: 14px; margin-top: 20px; padding: 16px 18px; border-radius: 16px; background: var(--mint-50); border: 1px solid var(--mint-150); font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+  .callout.warn { background: #fff6e0; border-color: #f6e3b8; }
+  .callout .ci { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; margin-top: 1px; background: var(--forest-800); color: #fff; font-size: 14px; font-weight: 800; }
+  .callout.warn .ci { background: #c88300; }
+  .h-help { margin: 18px 0 0; padding: 28px; border-radius: 24px; background: var(--mint-50); border: 1px solid var(--mint-150); }
+  .h-help h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink-deep); }
+  .h-help p { margin-top: 8px; font-size: 16.5px; line-height: 1.6; color: var(--ink-2); }
+  .h-help .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .h-help .acts .btn { height: 48px; }
+  .h-empty { padding: 40px 0; text-align: center; color: var(--ink-3); }
+  /* índice lateral fixo (telas largas) */
+  .h-side { display: none; }
+  @media (min-width: 1100px) {
+    .h-layout { display: grid; grid-template-columns: minmax(0, 820px) 252px; column-gap: 56px; justify-content: center; align-items: start; max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
+    .h-layout .h-wrap { max-width: none; padding-left: 0; padding-right: 0; }
+    .h-toc { display: none; }
+    .h-side { display: block; position: sticky; top: 104px; margin-top: clamp(36px, 6vw, 72px); max-height: calc(100vh - 128px); overflow: auto; padding-bottom: 16px; scrollbar-width: thin; }
+    .h-side b { display: block; padding: 0 14px; font-size: 12.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+    .h-side ol { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 2px; }
+    .h-side ol a { display: flex; align-items: center; gap: 12px; padding: 9px 14px; border-left: 2px solid transparent; border-radius: 0 12px 12px 0; font-size: 15px; line-height: 1.3; color: var(--ink-2); transition: background-color .2s, color .2s, border-color .2s; }
+    .h-side ol a:hover { color: var(--ink-deep); background: rgba(6,95,70,.05); }
+    .h-side ol a .n { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--mint-150); color: var(--forest-800); font-size: 12px; font-weight: 800; transition: background-color .2s, color .2s; }
+    .h-side ol a[aria-current="true"] { border-left-color: var(--forest-800); background: var(--mint-50); color: var(--forest-800); font-weight: 700; }
+    .h-side ol a[aria-current="true"] .n { background: var(--forest-800); color: #fff; }
+    .h-side hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+    .h-side .h-side-help { display: block; padding: 6px 14px; font-size: 15px; color: var(--ink-2); }
+    .h-side .h-side-help:hover { color: var(--forest-800); text-decoration: underline; }
+  }
+  /* troca entre as duas centrais */
+  .nav-left { display: flex; align-items: center; gap: 18px; min-width: 0; }
+  .aud { display: inline-flex; padding: 3px; border-radius: 99px; background: var(--mint-50); border: 1px solid var(--mint-150); }
+  .aud a { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 99px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; transition: background-color .25s, color .25s; }
+  .aud a:hover { color: var(--ink-deep); background: rgba(255,255,255,.7); }
+  .aud a[aria-current="page"] { background: var(--forest-800); color: #fff; }
+  .m-aud { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .m-aud a { text-align: center; background: var(--mint-50); border: 1px solid var(--mint-150); font-weight: 600; }
+  .m-aud a[aria-current="page"] { background: var(--forest-800); border-color: var(--forest-800); color: #fff; }
+  @media (max-width: 1180px) { .nav-cta .login { display: none; } }
+  @media (max-width: 960px) { .aud { display: none; } }
+  .nav-links a { white-space: nowrap; }
+  @media (max-width: 1100px) { .nav-links, .aud { display: none; } .menu-toggle { display: grid; } }
+  @media (max-width: 640px) {
+    .h-toc ol { columns: 1; }
+    .defs > div { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .h-help { padding: 22px; }
+    .ph { width: min(100%, 220px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .hs-body, .tg::before, .tg::after { transition: none; } }
+  /* logo: cubo + nome em duas linhas */
+  .brand .mm-logo { display: block; width: auto; height: 36px; flex: none; }
+  .brand .wm { display: flex; flex-direction: column; line-height: .9; font-size: .8em; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+  .brand .wm .muito { color: #2db160; } .brand .wm .mais { color: #0c9444; }
+  footer .brand .wm .muito { color: #fff; } footer .brand .wm .mais { color: var(--green-300); }
+</style>
+<style>.devmais-credit{display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:12.5px;line-height:1;color:rgba(255,255,255,.55);margin:0}.devmais-credit .dm-logo{display:inline-flex;padding:4px;margin:-4px;border-radius:8px;transition:opacity .2s ease,transform .2s ease}.devmais-credit .dm-logo:hover{opacity:.85;transform:translateY(-1px)}.devmais-credit img{height:24px;width:auto;display:block}.devmais-credit .dm-mail{color:rgba(255,255,255,.75);text-decoration:underline;text-underline-offset:3px}.devmais-credit .dm-mail:hover{color:#fff}</style>
+</head>
+<body>
+<div class="edge-blur" aria-hidden="true"></div>
+
+<div class="wrap nav-shell">
+  <nav class="nav" id="nav" aria-label="Principal">
+    <div class="nav-left">
+      <a href="index.html" class="brand" aria-label="Muito Mais — voltar ao site">
+        <img class="mm-logo" src="brand/icon.svg" width="36" height="30" alt="">
+        <span class="wm"><span class="muito">Muito</span><span class="mais">Mais</span></span>
+      </a>
+      <div class="aud" role="group" aria-label="Escolha a central de ajuda">
+        <a href="ajuda-restaurantes.html" aria-current="page">Restaurantes</a>
+        <a href="ajuda-clientes.html">Clientes</a>
+      </div>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html">← Voltar ao site</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a class="btn btn-primary" href="entrar.html?tipo=loja">Entrar na loja <span class="arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileMenu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-menu" id="mobileMenu">
+    <div class="m-aud">
+      <a href="ajuda-restaurantes.html" aria-current="page">Restaurantes</a>
+      <a href="ajuda-clientes.html">Clientes</a>
+    </div>
+    <a href="index.html">← Voltar ao site</a>
+  </div>
+</div>
+
+<main>
+  <div class="h-layout">
+  <article class="h-wrap">
+    <span class="h-chip">Central de ajuda</span>
+    <h1>Como o Muito Mais funciona para o seu restaurante</h1>
+    <p class="h-sub">Do cadastro ao caixa: o que acontece com cada cupom, cada voucher e cada cliente dentro do painel.</p>
+    <p class="h-img-note">As imagens são telas do painel do Muito Mais com dados de exemplo.</p>
+
+    <div class="h-search">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="hQ" type="search" placeholder="Buscar na central de ajuda" aria-label="Buscar na central de ajuda" autocomplete="off">
+    </div>
+    <p id="hMsg" aria-live="polite"></p>
+
+    <nav class="h-toc" aria-label="Nesta página">
+      <b>Nesta página</b>
+      <ol><li><a href="#s1">Cadastro e primeiro acesso</a></li><li><a href="#s2">Dashboard e indicadores</a></li><li><a href="#s3">Como o cashback chega ao cliente</a></li><li><a href="#s4">Regras do programa de cashback</a></li><li><a href="#s5">Unidades e certificado A1</a></li><li><a href="#s6">Missões</a></li><li><a href="#s7">Usar o cashback: garçom, caixa e aprovação</a></li><li><a href="#s8">Clientes, transações, vouchers e cupons</a></li><li><a href="#s9">Análise de risco</a></li><li><a href="#s10">Equipe e papéis</a></li><li><a href="#s11">Plano e cobrança</a></li></ol>
+    </nav>
+    <div class="h-ctl"><button type="button" id="hAll">Recolher tudo</button></div>
+
+    <div class="h-list">
+      <section class="hs open" id="s1">
+        <button class="hs-head" type="button" aria-expanded="true" aria-controls="b1"><h2><span>1.</span> Cadastro e primeiro acesso</h2><span class="tg" aria-hidden="true"></span></button>
+        <div class="hs-body" id="b1"><div class="hs-in"><p>Você cria o acesso da sua empresa e entra no painel da loja com o e-mail e a senha que cadastrou.</p><ul class="bl"><li><b>Plano:</b> escolha Essencial, Profissional ou Redes. No Redes, cada unidade é cobrada separadamente e o mínimo são 2.</li><li><b>Dados:</b> nome, telefone, e-mail, nome do restaurante, CNPJ e uma senha com pelo menos 8 caracteres.</li><li><b>Pagamento:</b> o pagamento do plano é feito em outra plataforma, fora do cadastro.</li><li><b>Entrar:</b> na tela de entrada, escolha a opção <b>Loja</b>, digite o e-mail e a senha.</li></ul><div class="callout info"><span class="ci" aria-hidden="true">i</span><div>Quem tem outro papel (caixa, garçom) entra com o e-mail e a senha que o administrador criou em <b>Funcionários</b> e cai direto na tela do seu papel.</div></div></div></div>
+      </section>
+      <section class="hs open" id="s2">
+        <button class="hs-head" type="button" aria-expanded="true" aria-controls="b2"><h2><span>2.</span> Dashboard e indicadores</h2><span class="tg" aria-hidden="true"></span></button>
+        <div class="hs-body" id="b2"><div class="hs-in"><p>O dashboard mostra, em um só lugar, como o programa está funcionando na sua casa.</p><ul class="bl"><li><b>Período e unidade:</b> troque entre Hoje, 7 dias, 30 dias e 90 dias, e filtre por unidade.</li><li><b>Faturamento no Muito Mais:</b> o total das notas verificadas, com a variação contra o período anterior.</li><li><b>Cashback:</b> quanto foi concedido, utilizado e ainda está pendente, e a taxa de resgate.</li><li><b>Clientes:</b> ativos, novos, recorrentes e a frequência média de volta.</li><li><b>Operação:</b> NFC-e processadas e mesas confirmadas.</li></ul><figure class="fig"><img src="assets/ajuda/r-painel.webp" width="1200" height="717" alt="Dashboard do painel da loja com faturamento, alertas e últimas transações" loading="lazy"><figcaption>O dashboard: faturamento, alertas, últimas transações e indicadores.</figcaption></figure><p>Abaixo dos indicadores ficam os gráficos de vendas e cashback, clientes novos e recorrentes, tempo para o cliente retornar, dias da semana de maior movimento e os produtos mais consumidos.</p></div></div>
+      </section>
+      <section class="hs open" id="s3">
+        <button class="hs-head" type="button" aria-expanded="true" aria-controls="b3"><h2><span>3.</span> Como o cashback chega ao cliente</h2><span class="tg" aria-hidden="true"></span></button>
+        <div class="hs-body" id="b3"><div class="hs-in"><p>O cliente escaneia o QR Code do cupom fiscal (NFC-e) e o cashback é liberado quando a nota é confirmada na Sefaz. Você não instala nada no caixa.</p><ol class="st"><li><b>Cupom:</b> a venda gera a NFC-e, como sempre.</li><li><b>Escaneou:</b> o cliente aponta a câmera do app para o QR Code do cupom e registra a compra.</li><li><b>Reservado:</b> o app mostra o valor da compra e o cashback que será liberado.</li><li><b>Confirmado:</b> a Sefaz confirma a nota e o cashback cai na carteira do cliente.</li></ol><dl class="defs"><div><dt><span class="chp warn">Validando nota</span></dt><dd>O cupom foi lido e o cashback está reservado, aguardando a confirmação da nota.</dd></div><div><dt><span class="chp warn">Aguardando Sefaz</span></dt><dd>A nota ainda não está disponível na Sefaz. O sistema tenta de novo sozinho.</dd></div><div><dt><span class="chp ok">Liberado</span></dt><dd>A nota foi confirmada e o cliente já pode usar o cashback.</dd></div><div><dt><span class="chp err">Rejeitado</span></dt><dd>A nota não foi aceita, por exemplo quando o CNPJ do emitente não pertence a uma unidade cadastrada.</dd></div></dl><ul class="bl"><li><b>Uma vez só:</b> cada cupom gera cashback uma única vez. Se o cliente tentar de novo, o app avisa que já foi registrado.</li><li><b>Prazo:</b> o cliente tem um tempo para cadastrar a NFC-e (por padrão, 48 horas). Você ajusta isso nas regras do programa.</li></ul></div></div>
+      </section>
+      <section class="hs open" id="s4">
+        <button class="hs-head" type="button" aria-expanded="true" aria-controls="b4"><h2><span>4.</span> Regras do programa de cashback</h2><span class="tg" aria-hidden="true"></span></button>
+        <div class="hs-body" id="b4"><div class="hs-in"><p>Em <b>Cashback</b> você define como o programa funciona. Ao publicar, as regras valem para as próximas compras.</p><figure class="fig"><img src="assets/ajuda/r-cashback.webp" width="1200" height="717" alt="Tela de regras do programa de cashback com percentual, compra mínima e limites" loading="lazy"><figcaption>Regras do programa, simulador e histórico de versões.</figcaption></figure><dl class="defs"><div><dt><span class="chp ">Percentual (%)</span></dt><dd>Quanto do valor da compra volta para o cliente.</dd></div><div><dt><span class="chp ">Compra mínima (R$)</span></dt><dd>Valor mínimo da compra para gerar cashback. Abaixo disso, o cupom é confirmado sem cashback.</dd></div><div><dt><span class="chp ">Cashback máximo por compra (R$)</span></dt><dd>O teto do cashback que uma única compra pode gerar.</dd></div><div><dt><span class="chp ">Validade (dias)</span></dt><dd>Por quanto tempo o saldo vale.</dd></div><div><dt><span class="chp ">Cadastrar NFC-e em até (horas)</span></dt><dd>Prazo para o cliente registrar o cupom depois da compra.</dd></div><div><dt><span class="chp ">Resgate mínimo (R$)</span></dt><dd>O menor valor de cashback que o cliente pode usar de uma vez.</dd></div><div><dt><span class="chp ">Limite de gasto por compra (R$)</span></dt><dd>Quanto de cashback o cliente pode gastar numa compra. O cliente vê esse limite no app.</dd></div><div><dt><span class="chp ">Uso máximo (%)</span></dt><dd>A parte da nova compra que pode ser paga com cashback.</dd></div><div><dt><span class="chp ">Dividir cashback</span></dt><dd>Permite que o cliente divida o cashback com quem estava na mesa, e define o máximo de pessoas.</dd></div><div><dt><span class="chp ">Unidades participantes</span></dt><dd>Quais unidades usam o programa. Nenhuma marcada vale para todas.</dd></div></dl><ul class="bl"><li><b>Versões:</b> cada publicação cria uma nova versão. Versões novas não reescrevem transações antigas, e o histórico mostra as anteriores.</li><li><b>Simular:</b> digite uma compra e um saldo para ver quanto o cliente ganha e quanto pode usar.</li><li><b>Desativar:</b> as próximas compras deixam de gerar cashback. O saldo que os clientes já têm continua valendo.</li></ul></div></div>
+      </section>
+      <section class="hs open" id="s5">
+        <button class="hs-head" type="button" aria-expanded="true" aria-controls="b5"><h2><span>5.</span> Unidades e certificado A1</h2><span class="tg" aria-hidden="true"></span></button>
+        <div class="hs-body" id="b5"><div class="hs-in"><p>Cada unidade tem nome, razão social, CNPJ e cidade. Cadastre uma unidade para cada loja que vai usar o Muito Mais.</p><figure class="fig"><img src="assets/ajuda/r-unidades.webp" width="1200" height="717" alt="Tela de unidades com o status do certificado A1 de cada uma" loading="lazy"><figcaption>Unidades e o certificado A1 de cada uma.</figcaption></figure><ul class="bl"><li><b>Certificado A1:</b> é o arquivo digital da empresa (.pfx, com senha). Depois que ele está cadastrado, o Muito Mais consulta a Sefaz para confirmar o cupom.</li><li><b>Unidade nova:</b> depois de criar, cadastre o certificado A1 dela (ou o do CNPJ compartilhado).</li><li><b>Desativar:</b> uma unidade desativada deixa de usar o programa.</li></ul><div class="callout warn"><span class="ci" aria-hidden="true">!</span><div>Sem o certificado A1, os cupons daquela unidade não são confirmados e o cashback fica sem liberar.</div></div></div></div>
+      </section>
+      <section class="hs open" id="s6">
+        <button class="hs-head" type="button" aria-expanded="true" aria-controls="b6"><h2><span>6.</span> Missões</h2><span class="tg" aria-hidden="true"></span></button>
+        <div class="hs-body" id="b6"><div class="hs-in"><p>Missões são campanhas com cashback extra para trazer o cliente de volta. Um cliente só recebe cada missão uma vez.</p><figure class="fig"><img src="assets/ajuda/r-missoes.webp" width="1200" height="717" alt="Tela de missões com o formulário de nova missão aberto" loading="lazy"><figcaption>Lista de missões e o formulário de nova missão.</figcaption></figure><ul class="bl"><li><b>Criar:</b> em <b>Nova missão</b>, informe nome, descrição, início e fim.</li><li><b>Recompensa:</b> percentual adicional ou valor fixo, com limite máximo por cliente, se quiser.</li><li><b>Regra:</b> escolha se vale para itens elegíveis ou a compra inteira, e o critério do consumo (texto do item, produto, categoria, tag ou critério inteligente).</li><li><b>Combinar:</b> você decide se a missão pode somar com outra na mesma compra.</li></ul><dl class="defs"><div><dt><span class="chp info">Rascunho</span></dt><dd>Salva, mas ainda não aparece para o cliente. Publique quando estiver pronta.</dd></div><div><dt><span class="chp ok">Ativa</span></dt><dd>Publicada. Você acompanha conclusões, extra pago e vendas associadas.</dd></div><div><dt><span class="chp ">Encerrada</span></dt><dd>Terminou. Você ainda consulta os resultados.</dd></div></dl></div></div>
+      </section>
+      <section class="hs open" id="s7">
+        <button class="hs-head" type="button" aria-expanded="true" aria-controls="b7"><h2><span>7.</span> Usar o cashback: garçom, caixa e aprovação</h2><span class="tg" aria-hidden="true"></span></button>
+        <div class="hs-body" id="b7"><div class="hs-in"><p>Na próxima visita, o cliente escolhe quanto quer gastar e gera um QR Code no app. Quem atende lê esse QR, e o caixa confere e aprova.</p><ol class="st"><li><b>Cliente:</b> em <b>Usar cashback</b>, escolhe o restaurante e o valor e gera o QR Code. Ele vale por 10 minutos.</li><li><b>Garçom:</b> em <b>Usar cashback na mesa</b>, digita o número da mesa, lê o QR do cliente e envia para o caixa aprovar.</li><li><b>Caixa:</b> em <b>Aprovar cashback</b>, vê o pedido (cliente, mesa e valor pedido), digita o valor da compra e aprova ou recusa.</li><li><b>Resposta:</b> o cliente vê a decisão no app.</li></ol><figure class="fig"><img src="assets/ajuda/r-aprovar.webp" width="1200" height="717" alt="Tela Aprovar cashback do caixa, com os pedidos esperando e os decididos hoje" loading="lazy"><figcaption>A fila do caixa: pedidos esperando, aprovados e recusados hoje.</figcaption></figure><div class="callout info"><span class="ci" aria-hidden="true">i</span><div>O valor liberado é o menor entre: o que o cliente pediu, o <b>limite de gasto por compra</b> e o <b>uso máximo</b> (% da compra) das regras do programa.</div></div><h3>Validar no caixa</h3><p>O caixa também pode ler o QR do cliente direto, em <b>Validar no caixa</b>. Escolha a unidade, toque em <b>Ler QR Code</b> e confira os valores. Ao reservar o voucher, o valor fica guardado até a NFC-e da venda ser registrada.</p><figure class="fig"><img src="assets/ajuda/r-caixa.webp" width="1200" height="717" alt="Janela Voucher válido com o valor pedido, o limite por compra e o botão Reservar voucher" loading="lazy"><figcaption>Voucher válido: valor pedido, limite por compra e uso máximo.</figcaption></figure><dl class="defs"><div><dt><span class="chp err">Voucher não encontrado</span></dt><dd>O conteúdo lido não é um voucher do Muito Mais.</dd></div><div><dt><span class="chp warn">Voucher já usado ou expirado</span></dt><dd>O sistema avisa e não libera o valor de novo.</dd></div><div><dt><span class="chp warn">Esperando aprovação</span></dt><dd>O voucher já foi enviado e aguarda o caixa.</dd></div></dl></div></div>
+      </section>
+      <section class="hs open" id="s8">
+        <button class="hs-head" type="button" aria-expanded="true" aria-controls="b8"><h2><span>8.</span> Clientes, transações, vouchers e cupons</h2><span class="tg" aria-hidden="true"></span></button>
+        <div class="hs-body" id="b8"><div class="hs-in"><p>Quatro telas mostram o que acontece com cada cliente e cada cupom. Os dados valem só para a sua empresa, e o CPF completo nunca aparece.</p><figure class="fig"><img src="assets/ajuda/r-clientes.webp" width="1200" height="717" alt="Lista de clientes com última compra, ticket médio, cashback e status" loading="lazy"><figcaption>Clientes: última compra, ticket médio, cashback e status.</figcaption></figure><dl class="defs"><div><dt><span class="chp info">Novo</span></dt><dd>Fez a primeira compra recentemente.</dd></div><div><dt><span class="chp ok">Recorrente</span></dt><dd>Já volta com frequência.</dd></div><div><dt><span class="chp ok">Ativo</span></dt><dd>Comprou dentro do prazo normal.</dd></div><div><dt><span class="chp warn">Em risco</span></dt><dd>Comprava com frequência e passou do intervalo habitual. Vale chamar de volta com uma missão.</dd></div><div><dt><span class="chp ">Inativo</span></dt><dd>Está há muito tempo sem comprar.</dd></div></dl><ul class="bl"><li><b>Transações:</b> o livro-razão da empresa, com cashback, resgates, recompensas de missão e cashback dividido na mesa. Cada linha é Confirmada ou Pendente.</li><li><b>Vouchers:</b> cada voucher aparece como Usado, Reservado ou Expirado.</li><li><b>Cupons fiscais:</b> os documentos identificados, com a situação (Validado, Pendente ou Rejeitado) e o resultado da consulta à Sefaz. Você também pode validar um documento colando a chave de 44 números ou o link do QR Code.</li></ul><figure class="fig"><img src="assets/ajuda/r-cupons.webp" width="1200" height="717" alt="Tela de cupons fiscais com a situação e a consulta à Sefaz de cada documento" loading="lazy"><figcaption>Cupons fiscais e a consulta à Sefaz.</figcaption></figure></div></div>
+      </section>
+      <section class="hs open" id="s9">
+        <button class="hs-head" type="button" aria-expanded="true" aria-controls="b9"><h2><span>9.</span> Análise de risco</h2><span class="tg" aria-hidden="true"></span></button>
+        <div class="hs-body" id="b9"><div class="hs-in"><p>A análise de risco aponta compras fora do padrão antes que virem problema. É um conjunto de regras, sem IA. Uma regra isolada não desativa o usuário, e toda decisão manual fica registrada na auditoria.</p><figure class="fig"><img src="assets/ajuda/r-risco.webp" width="1200" height="717" alt="Tela de análise de risco com os alertas pendentes, o nível e a regra que disparou" loading="lazy"><figcaption>Alertas de risco, com pontuação, nível e a regra que disparou.</figcaption></figure><dl class="defs"><div><dt><span class="chp err">Alto</span></dt><dd>Precisa de atenção logo, por exemplo um valor muito acima do ticket habitual do cliente.</dd></div><div><dt><span class="chp warn">Médio</span></dt><dd>Merece uma olhada, por exemplo muitas NFC-e em pouco tempo.</dd></div><div><dt><span class="chp ok">Baixo</span></dt><dd>Sinal fraco, por exemplo o mesmo aparelho usado em outra conta.</dd></div></dl><ul class="bl"><li><b>Aprovar:</b> o alerta era normal e é resolvido.</li><li><b>Manter em revisão:</b> você quer olhar com mais calma.</li><li><b>Confirmar risco:</b> exige uma nota explicando a decisão.</li></ul></div></div>
+      </section>
+      <section class="hs open" id="s10">
+        <button class="hs-head" type="button" aria-expanded="true" aria-controls="b10"><h2><span>10.</span> Equipe e papéis</h2><span class="tg" aria-hidden="true"></span></button>
+        <div class="hs-body" id="b10"><div class="hs-in"><p>Em <b>Funcionários</b> você cria o acesso de quem usa o painel e o caixa, e escolhe o papel de cada pessoa.</p><figure class="fig"><img src="assets/ajuda/r-equipe.webp" width="1200" height="717" alt="Tela de funcionários com o papel e a situação de cada pessoa" loading="lazy"><figcaption>Funcionários, papéis e situação do convite.</figcaption></figure><dl class="defs"><div><dt><span class="chp ">Garçom</span></dt><dd>Digita a mesa, lê o QR do cliente e envia para o caixa aprovar.</dd></div><div><dt><span class="chp ">Caixa</span></dt><dd>Aprova o uso de cashback e valida vouchers.</dd></div><div><dt><span class="chp ">Gerente</span></dt><dd>Vê e configura tudo, menos o plano.</dd></div><div><dt><span class="chp ">Analista</span></dt><dd>Vê os números e os clientes.</dd></div></dl><ul class="bl"><li><b>Criar conta:</b> informe nome, e-mail, papel e uma senha com pelo menos 8 caracteres (o sistema também gera uma). A pessoa entra com essa senha.</li><li><b>Nova senha, reenviar e remover:</b> ficam ao lado de cada pessoa.</li><li><b>Limite de usuários:</b> o Profissional inclui 5 usuários, e o Redes, 20.</li></ul></div></div>
+      </section>
+      <section class="hs open" id="s11">
+        <button class="hs-head" type="button" aria-expanded="true" aria-controls="b11"><h2><span>11.</span> Plano e cobrança</h2><span class="tg" aria-hidden="true"></span></button>
+        <div class="hs-body" id="b11"><div class="hs-in"><p>Em <b>Plano e cobrança</b> você vê o plano atual, compara os planos e troca quando quiser.</p><figure class="fig"><img src="assets/ajuda/r-plano.webp" width="1200" height="717" alt="Tela de plano e cobrança com os planos Essencial, Profissional e Redes" loading="lazy"><figcaption>Planos e resumo da assinatura.</figcaption></figure><ul class="bl"><li><b>Essencial:</b> cashback e missões.</li><li><b>Profissional:</b> inclui analytics, validação de NFC-e e segmentação, com 1 unidade, 5 usuários e 10 missões ativas.</li><li><b>Redes:</b> o mesmo do Profissional para várias unidades, com 20 usuários e 50 missões ativas. Cada unidade é cobrada separadamente.</li><li><b>Cobrança:</b> mensal, pela plataforma de pagamento.</li><li><b>Cancelar:</b> o cashback para de funcionar no fim do período já pago.</li></ul></div></div>
+      </section>
+    </div>
+    <p class="h-empty" id="hEmpty" hidden>Não achamos nada com essa busca. Tente outra palavra ou fale com a gente.</p>
+
+    <section class="h-help" id="hHelp">
+      <h2>Ainda com dúvida?</h2>
+      <p>Fale com o suporte pelo site da Dev+ ou escreva para <a href="mailto:atendimento@devmais.com"><b>atendimento@devmais.com</b></a>.</p>
+      <div class="acts">
+        <a class="btn btn-primary" href="https://devmais.com/atendimento" target="_blank" rel="noopener">Falar com o suporte <span class="arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="btn btn-ghost" href="ajuda-clientes.html">Central de ajuda para clientes</a>
+      </div>
+    </section>
+  </article>
+  <aside class="h-side" aria-label="Nesta página">
+    <b>Nesta página</b>
+    <ol><li><a href="#s1"><span class="n">1</span>Cadastro e primeiro acesso</a></li><li><a href="#s2"><span class="n">2</span>Dashboard e indicadores</a></li><li><a href="#s3"><span class="n">3</span>Como o cashback chega ao cliente</a></li><li><a href="#s4"><span class="n">4</span>Regras do programa de cashback</a></li><li><a href="#s5"><span class="n">5</span>Unidades e certificado A1</a></li><li><a href="#s6"><span class="n">6</span>Missões</a></li><li><a href="#s7"><span class="n">7</span>Usar o cashback: garçom, caixa e aprovação</a></li><li><a href="#s8"><span class="n">8</span>Clientes, transações, vouchers e cupons</a></li><li><a href="#s9"><span class="n">9</span>Análise de risco</a></li><li><a href="#s10"><span class="n">10</span>Equipe e papéis</a></li><li><a href="#s11"><span class="n">11</span>Plano e cobrança</a></li></ol>
+    <hr>
+    <a class="h-side-help" href="#hHelp">Ainda com dúvida?</a>
+  </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <a href="index.html" class="brand" aria-label="Muito Mais — início">
+          <img class="mm-logo" src="brand/icon.svg" width="36" height="30" alt="">
+          <span class="wm"><span class="muito">Muito</span><span class="mais">Mais</span></span>
+        </a>
+        <p class="foot-tagline">Pessoas. Conexões. <span>Benefícios.</span></p>
+      </div>
+      <div>
+        <h4>Acessos</h4>
+        <ul>
+          <li><a href="entrar.html">Entrar no app</a></li>
+          <li><a href="entrar.html?tipo=loja">Sou da loja</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Saiba mais</h4>
+        <ul>
+          <li><a href="index.html">Para restaurantes</a></li>
+          <li><a href="para-clientes.html">Para clientes</a></li>
+          <li><a href="planos.html">Planos</a></li>
+          <li><a href="ajuda-restaurantes.html" aria-current="page">Central de ajuda</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> Muito Mais</span>
+      <span>Seu cliente volta. A gente ajuda nisso.</span>
+      <div class="devmais-credit"><span>Desenvolvido por</span><a href="https://devmais.com" target="_blank" rel="noopener" aria-label="Dev+ — abrir o site da Dev+" class="dm-logo"><img src="assets/devmais-logo.svg" alt="Dev+" width="94" height="24"></a><a href="mailto:atendimento@devmais.com" class="dm-mail">atendimento@devmais.com</a></div>
+    </div>
+    <div class="wordmark" aria-hidden="true">MuitoMais</div>
+  </div>
+</footer>
+
+<a href="#" class="to-top" id="toTop" aria-label="Voltar ao topo">
+  <svg class="ring" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/></svg>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</a>
+
+<script src="assets/pages.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const secs = $$('.hs'), tocLi = $$('.h-toc li'), sideLi = $$('.h-side ol li'), allBtn = $('#hAll');
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const set = (s, open) => { s.classList.toggle('open', open); s.querySelector('.hs-head').setAttribute('aria-expanded', open); };
+  const sync = () => { allBtn.textContent = secs.filter(s => !s.hidden).every(s => s.classList.contains('open')) ? 'Recolher tudo' : 'Expandir tudo'; };
+  secs.forEach(s => s.querySelector('.hs-head').addEventListener('click', () => { set(s, !s.classList.contains('open')); sync(); }));
+  allBtn.addEventListener('click', () => { const open = allBtn.textContent === 'Expandir tudo'; secs.filter(s => !s.hidden).forEach(s => set(s, open)); sync(); });
+  const goto = id => { const s = document.getElementById(id); if (!s) return; set(s, true); sync(); setTimeout(() => s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 60); };
+  $$('.h-toc a, .h-side ol a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const id = a.getAttribute('href').slice(1); history.replaceState(null, '', '#' + id); goto(id); }));
+  if (location.hash) goto(location.hash.slice(1));
+  // busca
+  const q = $('#hQ'), msg = $('#hMsg'), texts = secs.map(s => norm(s.textContent));
+  q.addEventListener('input', () => {
+    const v = norm(q.value.trim()); let n = 0;
+    secs.forEach((s, i) => { const hit = !v || texts[i].includes(v); s.hidden = !hit; tocLi[i].hidden = !hit; sideLi[i].hidden = !hit; if (hit && v) set(s, true); if (hit) n++; });
+    $('#hEmpty').hidden = n > 0;
+    msg.textContent = v ? (n ? n + (n === 1 ? ' tema encontrado' : ' temas encontrados') : '') : '';
+    sync();
+  });
+  // destaca na lateral o tema que está na tela
+  const links = $$('.h-side ol a');
+  const spy = () => {
+    let cur = -1;
+    secs.forEach((s, i) => { if (!s.hidden && s.getBoundingClientRect().top <= 150) cur = i; });
+    if (cur < 0) cur = secs.findIndex(s => !s.hidden);
+    links.forEach((a, i) => a.setAttribute('aria-current', i === cur));
+  };
+  let tick = false;
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(() => { spy(); tick = false; }); } }, { passive: true });
+  addEventListener('resize', spy);
+  q.addEventListener('input', spy);
+  document.addEventListener('click', e => { if (e.target.closest('.hs-head')) setTimeout(spy, 420); });
+  spy();
+  sync();
+})();
+</script>
+</body>
+</html>
