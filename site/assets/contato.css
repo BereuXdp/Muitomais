@@ -1,0 +1,32 @@
+/* Seção "Fale com a gente" (home e planos) */
+.ct-sec { padding: clamp(88px, 11vw, 140px) 0 0; }
+.ct-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(32px, 5vw, 72px); align-items: start; padding: clamp(28px, 4vw, 56px); border-radius: 32px; background: var(--mint-50); border: 1px solid var(--mint-150); }
+.ct-copy .eyebrow { display: inline-flex; }
+.ct-copy h2 { margin-top: 18px; font-size: clamp(32px, 4.2vw, 52px); line-height: 1.06; font-weight: 800; letter-spacing: -0.035em; color: var(--ink-deep); }
+.ct-copy h2 em { font-style: normal; color: var(--green-500); }
+.ct-copy > p { margin-top: 18px; font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 460px; }
+.ct-list { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 12px; }
+.ct-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.5; color: var(--ink); font-weight: 500; }
+.ct-list i { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; background: var(--green-300); color: var(--forest-950); }
+.ct-form { padding: clamp(22px, 3vw, 34px); border-radius: 24px; background: #fff; border: 1px solid var(--line); display: grid; gap: 16px; }
+.ct-form label { display: grid; gap: 7px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.ct-form input, .ct-form select { width: 100%; height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line-strong, #cfd8d4); background: #fff; font: inherit; font-size: 16px; color: var(--ink-deep); }
+.ct-form input:focus-visible, .ct-form select:focus-visible { outline: 3px solid var(--green-300); outline-offset: 1px; border-color: var(--forest-800); }
+.ct-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ct-form .ct-btn { height: 54px; border: 0; border-radius: 999px; background: var(--forest-800); color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: transform .2s ease, background .2s ease; }
+.ct-form .ct-btn:hover { background: var(--forest-700); transform: translateY(-1px); }
+.ct-note { font-size: 13.5px; line-height: 1.5; color: var(--ink-3); }
+.ct-note a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 900px) { .ct-grid { grid-template-columns: 1fr; border-radius: 26px; } }
+@media (max-width: 560px) { .ct-row { grid-template-columns: 1fr; } }
+
+/* Link de acessibilidade */
+.skip { position: fixed; left: 12px; top: -60px; z-index: 1000; padding: 12px 18px; border-radius: 12px; background: var(--forest-800, #064e3b); color: #fff; font-weight: 700; text-decoration: none; transition: top .2s ease; }
+.skip:focus { top: 12px; outline: 3px solid var(--green-300, #7be2a8); }
+
+/* Quem paga o cashback / nota das Redes */
+.cb-note { margin-top: 22px; max-width: 620px; padding: 16px 20px; border-radius: 18px; background: var(--mint-50); border: 1px solid var(--mint-150); font-size: 15.5px; line-height: 1.6; color: var(--ink-2); }
+.cb-note b { color: var(--forest-800); }
+.plans-note { margin-top: 24px; padding: 18px 22px; border-radius: 18px; background: var(--mint-50); border: 1px solid var(--mint-150); font-size: 15.5px; line-height: 1.6; color: var(--ink-2); text-align: center; }
+.plans-note b { color: var(--forest-800); }
+.plans-note a { color: var(--forest-800); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

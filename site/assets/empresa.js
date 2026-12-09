@@ -127,7 +127,7 @@
   const KEYS = [{ id: 'k1', tail: 'mtQY', at: '15 set 2026' }];
   const COMPANY = { rs: 'BELLA MESA RESTAURANTES LTDA', fant: 'Grupo Bella Mesa', status: 'ACTIVE' };
   const PLANS = {
-    essencial: { name: 'Essencial', price: 99, multi: false, feats: ['Cashback', 'Missões'] },
+    essencial: { name: 'Essencial', price: 99, multi: false, feats: ['Cashback', 'Missões', 'Validação de NFC-e'] },
     profissional: { name: 'Profissional', price: 197, multi: false, feats: ['Cashback', 'Missões', 'Analytics', 'Validação de NFC-e', 'Segmentação', '1 unidade', '5 usuários', '10 missões ativas'] },
     redes: { name: 'Redes', price: 597, multi: true, feats: ['Cashback', 'Missões', 'Analytics', 'Validação de NFC-e', 'Segmentação', 'Multiunidade', '20 usuários', '50 missões ativas'] }
   };

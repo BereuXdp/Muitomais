@@ -5,6 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cadastro — Muito Mais</title>
 <meta name="description" content="Cadastre seu restaurante no Muito Mais: escolha o plano e crie o acesso ao painel da loja.">
+<!-- seo:start -->
+<link rel="canonical" href="https://muitomais.app/assinar.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Muito Mais">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Cadastro — Muito Mais">
+<meta property="og:description" content="Cadastre seu restaurante no Muito Mais: escolha o plano e crie o acesso ao painel da loja.">
+<meta property="og:url" content="https://muitomais.app/assinar.html">
+<meta property="og:image" content="https://muitomais.app/brand/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cadastro — Muito Mais">
+<meta name="twitter:description" content="Cadastre seu restaurante no Muito Mais: escolha o plano e crie o acesso ao painel da loja.">
+<meta name="twitter:image" content="https://muitomais.app/brand/og.png">
+<!-- seo:end -->
 <meta name="theme-color" content="#06251d">
 <link rel="icon" type="image/svg+xml" href="brand/icon.svg">
 <link rel="alternate icon" type="image/png" href="brand/logo-icone.png">
@@ -138,6 +154,7 @@
   footer .brand .wm .muito, .side .brand .wm .muito { color: #fff; }
   footer .brand .wm .mais, .side .brand .wm .mais { color: var(--green-300); }
 </style>
+<link rel="stylesheet" href="assets/contato.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -200,6 +217,7 @@
       <div id="sLines" style="margin-top:6px"></div>
       <div class="total"><span>Valor do plano</span><strong id="sTotal"></strong></div>
       <button class="btn btn-primary go-btn" type="submit" id="goBtn"><span class="lbl">Criar cadastro</span><span class="spin" aria-hidden="true"></span></button>
+      <p style="margin-top:12px;font-size:13.5px;color:var(--ink-3,#6b7a75);text-align:center">Cancele quando quiser, sem multa e sem fidelidade.</p>
       <p class="form-err" id="formErr" role="alert"></p>
       <p class="sum-foot"><svg class="ic"><use href="#i-lock"/></svg>Seus dados ficam protegidos.</p>
     </aside>
@@ -232,7 +250,7 @@
 
   // mesmos planos da página de planos (o pagamento é feito em outra plataforma)
   const PLANS = {
-    essencial: { name: 'Essencial', price: 99, desc: 'Cashback e missões para o seu restaurante.', multi: false, feats: ['Cashback', 'Missões'] },
+    essencial: { name: 'Essencial', price: 99, desc: 'Cashback, missões e validação de NFC-e para o seu restaurante.', multi: false, feats: ['Cashback', 'Missões', 'Validação de NFC-e'] },
     profissional: { name: 'Profissional', price: 197, desc: 'Cashback, missões e analytics para o seu restaurante.', multi: false, feats: ['Cashback', 'Missões', 'Analytics', 'Validação de NFC-e', 'Segmentação', '1 unidade', '5 usuários', '10 missões ativas'] },
     redes: { name: 'Redes', price: 597, desc: 'Cashback, missões e analytics em todas as suas unidades.', multi: true, feats: ['Cashback', 'Missões', 'Analytics', 'Validação de NFC-e', 'Segmentação', 'Multiunidade', '20 usuários', '50 missões ativas'] }
   };

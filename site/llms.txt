@@ -26,10 +26,10 @@ O objetivo do Muito Mais é fazer o cliente voltar: cada cupom vira um motivo pa
 - Carteira com saldo, histórico e restaurantes parceiros.
 - Opção de dividir o cashback com outra pessoa da mesa.
 
-## Planos (valor mensal por unidade)
+## Planos (valor mensal por unidade; cancelamento a qualquer momento, sem fidelidade nem multa)
 
-- Essencial — R$ 99/mês: cashback e missões.
-- Profissional — R$ 197/mês: tudo do Essencial, mais analytics, validação de NFC-e e segmentação de clientes.
+- Essencial — R$ 99/mês: cashback, missões e validação de NFC-e.
+- Profissional — R$ 197/mês: tudo do Essencial, mais analytics e segmentação de clientes.
 - Redes — R$ 597/mês por unidade: tudo do Profissional, mais gestão de várias unidades. Para redes e franquias.
 
 ## Clientes
@@ -45,3 +45,5 @@ Geppos Italiano, Cabaña del Primo, Jardins Open Mall e Geppos Praia já usam o 
 - [Planos](https://muitomais.app/planos.html): comparação completa dos planos Essencial, Profissional e Redes.
 - [Cadastro](https://muitomais.app/assinar.html): cadastro do restaurante e escolha do plano.
 - [Entrar](https://muitomais.app/entrar.html): acesso do cliente (carteira de cashback) e da loja (painel).
+- [Política de privacidade](https://muitomais.app/privacidade.html): quais dados o Muito Mais trata, para que usa, com quem compartilha e como exercer direitos pela LGPD.
+- [Termos de uso](https://muitomais.app/termos.html): regras de uso do Muito Mais para restaurantes e clientes.
