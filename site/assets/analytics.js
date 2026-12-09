@@ -3,7 +3,7 @@
    Enquanto GA_ID estiver vazio, nada é carregado e o aviso de cookies não aparece.
    Nada é medido antes de a pessoa clicar em "Aceitar". */
 (function () {
-  var GA_ID = '';
+  var GA_ID = 'G-N6KRQW6X1M';
   if (!GA_ID) return;
 
   var KEY = 'mm-cookies', state = null;

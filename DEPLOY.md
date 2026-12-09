@@ -47,10 +47,10 @@ Observações:
 | O que | Onde | Como |
 |---|---|---|
 | WhatsApp no formulário "Fale com a gente" | `assets/contato.js`, constante `whatsapp` | Número só com dígitos, com DDI e DDD (ex.: `5585999999999`). Vazio = a mensagem sai por e-mail. |
-| Medição de visitas (Google Analytics 4) | `assets/analytics.js`, constante `GA_ID` | ID de medição (ex.: `G-XXXXXXXXXX`). Vazio = nada é carregado e o aviso de cookies não aparece. |
+| Medição de visitas (Google Analytics 4) | `assets/analytics.js`, constante `GA_ID` | **Já configurado** com o ID `G-N6KRQW6X1M` (propriedade "Muito Mais"). A medição só começa depois que a pessoa aceita o aviso de cookies. |
 | Validação de NFC-e no plano Essencial | Sistema (backend) | O site e a lista de recursos do painel (`assets/empresa.js`) já dizem que o Essencial inclui. Falta liberar o recurso para esse plano no sistema. |
 
-Eventos medidos quando o Analytics estiver ativo e a pessoa aceitar os cookies: `clique_cadastro` (com o plano), `clique_planos`, `clique_ajuda`, `troca_publico`, `clique_contato` e `contato_enviado`.
+Eventos medidos quando a pessoa aceita os cookies: `clique_cadastro` (com o plano), `clique_planos`, `clique_ajuda`, `troca_publico`, `clique_contato` e `contato_enviado`.
 
 ## 4. Conferir depois do deploy
 
