@@ -592,6 +592,9 @@
     .side-nav .caixa { margin-top: 14px; background: var(--green-300); color: var(--forest-950); font-weight: 700; }
     .side-nav .caixa:hover { background: #5fe0aa; color: var(--forest-950); }
     .side-nav .caixa .ic { color: var(--forest-950); }
+    /* quando "Validar no caixa" é a tela aberta, vira a aba encaixada (fundo claro) como os outros itens, e não um quadrado verde com cantos recortados */
+    .side-nav .caixa[aria-current="page"], .side-nav .caixa[aria-current="page"]:hover { background: var(--canvas); color: var(--forest-950); }
+    .side-nav .caixa[aria-current="page"] .ic { color: var(--forest-800); }
     .side-user { padding: 14px 26px 0 6px; margin-top: 18px; }
     .main { padding: 0 24px 24px 0; margin-left: -1px; }
     .topbar { position: relative; height: 84px; background: var(--forest-950); backdrop-filter: none; -webkit-backdrop-filter: none; margin: 0 -24px 0 0; padding: 0 24px 0 clamp(24px, 3vw, 44px); }
@@ -683,7 +686,7 @@
       <p class="grp">Ajuda</p>
       <!-- TODO: trocar pelo endereço final da área de atendimentos da Dev+ -->
       <a href="https://devmais.com/atendimento" id="navSuporte" target="_blank" rel="noopener"><svg class="ic"><use href="#i-headset"/></svg>Suporte<svg class="ic ext" aria-hidden="true"><use href="#i-ext"/></svg></a>
-      <a href="#aprovar" data-nav="aprovar" class="aprovar" data-c><svg class="ic"><use href="#i-check"/></svg>Aprovar cashback<span class="count" id="apCount" hidden></span></a>
+      <a href="#baixas" data-nav="baixas" class="aprovar" data-c><svg class="ic"><use href="#i-check"/></svg>Baixas do dia</a>
       <a href="#caixa" data-nav="caixa" class="caixa"><svg class="ic"><use href="#i-scan"/></svg>Validar no caixa</a>
     </nav>
     <div class="side-user">

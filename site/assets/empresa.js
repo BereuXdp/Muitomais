@@ -100,7 +100,7 @@
   // telas que o garçom pode abrir (só consulta, além do caixa)
   const GARCOM_ROUTES = ['caixa'];   // garçom só usa o leitor de QR Code
   // o caixa aprova o uso de cashback que os garçons enviam, e também pode ler o QR direto
-  const CAIXA_ROUTES = ['aprovar', 'caixa', 'clientes', 'cliente', 'transacoes', 'vouchers'];
+  const CAIXA_ROUTES = ['baixas', 'caixa', 'clientes', 'cliente', 'transacoes', 'vouchers'];
   // quem entrou: o login manda o email (?u=); sem ele, usa a primeira conta do papel
   const qsU = (new URLSearchParams(location.search).get('u') || '').toLowerCase();
   const role = GARCOM ? 'Garçom' : CAIXA ? 'Caixa' : null;
@@ -585,7 +585,7 @@
   };
 
   // --- Funcionários ---
-  const ROLES = [['Garçom', 'Digita a mesa, lê o QR do cliente e envia para o caixa aprovar.'], ['Caixa', 'Aprova o uso de cashback e valida vouchers.'], ['Gerente', 'Vê e configura tudo, menos o plano.'], ['Analista', 'Vê os números e os clientes.']];
+  const ROLES = [['Garçom', 'Digita a mesa, lê o QR do cliente e dá baixa no voucher.'], ['Caixa', 'Lê vouchers, dá baixa e confere as baixas do dia.'], ['Gerente', 'Vê e configura tudo, menos o plano.'], ['Analista', 'Vê os números e os clientes.']];
   const roleHelp = r => (ROLES.find(x => x[0] === r) || [])[1] || '';
 
   V.funcionarios = () => head('Funcionários', 'Crie o acesso do caixa, dos garçons e de quem mais usa o painel.', `<button class="btn btn-primary" id="stNew">${icon('plus')}Criar conta</button>`) + `
@@ -737,82 +737,20 @@
     const c = $('plCancel'); if (c) c.addEventListener('click', () => openSheet('err', sheetHead('err', 'alert', 'Assinatura', 'Cancelar a assinatura?', 'O cashback para de funcionar no fim do período já pago.') + `<div class="sh-actions"><button class="btn btn-ghost" data-go="close">Manter</button><button class="btn btn-err" data-go="planCancel">Cancelar assinatura</button></div>`));
   };
 
-  // --- Aprovar cashback (caixa) ---
-  V.aprovar = () => {
-    const all = fila.all(), pend = all.filter(r => r.st === 'pendente').reverse(), done = all.filter(r => r.st !== 'pendente' && isToday(r.decidedAt));
-    const okToday = done.filter(r => r.st === 'aprovado');
-    return head('Aprovar cashback', 'Os garçons leem o QR do cliente na mesa e o pedido chega aqui. Confira a compra e aprove.', `<a class="btn btn-ghost" href="#caixa">${icon('scan')}Ler QR aqui no caixa</a>`) + `
+  // --- Baixas do dia (histórico: quem lê o QR já dá a baixa na hora) ---
+  V.baixas = () => {
+    const lista = fila.all().filter(r => r.st === 'aprovado' && isToday(r.decidedAt)).reverse();
+    const total = lista.reduce((a, r) => a + r.aprovado, 0), mesas = new Set(lista.filter(r => r.mesa).map(r => r.mesa)).size;
+    return head('Baixas do dia', 'Cada voucher lido pelo garçom ou aqui no caixa já fica com baixa na hora. Aqui você confere o que foi usado hoje.', `<a class="btn btn-primary" href="#caixa">${icon('scan')}Ler QR aqui no caixa</a>`) + `
       <div class="kpi-row ap-kpis">
-        <div class="kpi ${pend.length ? 'hl' : ''}"><small>Esperando aprovação</small><strong>${pend.length}</strong></div>
-        <div class="kpi"><small>Aprovados hoje</small><strong>${okToday.length}</strong></div>
-        <div class="kpi"><small>Descontado hoje</small><strong>${brl(okToday.reduce((a, r) => a + r.aprovado, 0))}</strong></div>
-        <div class="kpi"><small>Recusados hoje</small><strong>${done.length - okToday.length}</strong></div>
+        <div class="kpi"><small>Baixas hoje</small><strong>${lista.length}</strong></div>
+        <div class="kpi"><small>Cashback usado hoje</small><strong>${brl(total)}</strong></div>
+        <div class="kpi"><small>Mesas atendidas</small><strong>${mesas}</strong></div>
       </div>
-      ${(() => {
-        // mesas que usaram o Muito Mais hoje (a mesa vem no QR do cliente)
-        const hoje = all.filter(r => r.mesa && isToday(r.at)), mesas = [...new Set(hoje.map(r => r.mesa))].sort((a, z) => a.localeCompare(z, 'pt-BR', { numeric: true }));
-        return mesas.length ? `<div class="ap-mesas"><span>Mesas usando o Muito Mais hoje</span>${mesas.map(m => {
-          const p = hoje.some(r => r.mesa === m && r.st === 'pendente');
-          return `<b class="${p ? 'on' : ''}" title="${p ? 'Esperando aprovação' : 'Já atendida'}">Mesa ${esc(m)}</b>`;
-        }).join('')}</div>` : '';
-      })()}
-      <h2 class="ap-sec">Esperando você${pend.length ? ` <span class="pill warn">${pend.length}</span>` : ''}</h2>
-      ${pend.length ? pend.map(r => {
-        const compra = parseMoney(apCompra[r.id] || ''), pode = compra > 0 ? canUse(r.valor, compra) : null;
-        return `<div class="ap-card" data-ap="${r.id}">
-          <div class="ap-top">
-            <span class="av">${esc(initials(r.cliente))}</span>
-            <div class="ap-who"><b>${esc(r.cliente)}</b><small>${r.mesa ? 'Mesa ' + esc(r.mesa) + ' · ' : ''}${esc(r.garcom)} · ${ago(r.at)} · ${r.code}</small></div>
-            <div class="ap-ask"><small>Quer usar</small><b>${brl(r.valor)}</b></div>
-          </div>
-          <div class="ap-calc">
-            <label class="field"><span>Valor da compra</span><input class="ctl" data-ap-compra="${r.id}" inputmode="decimal" autocomplete="off" placeholder="R$ 0,00" value="${esc(apCompra[r.id] || '')}"></label>
-            <div class="ap-pode"><small>Pode usar nesta compra</small><b>${pode === null ? '—' : brl(pode)}</b>
-              <em>${pode === null ? `Até ${brl(PROGRAM.maxRedeem)} por compra e ${PROGRAM.maxUse}% do valor da compra.` : pode < r.valor ? `Limitado pelas regras do programa (pediu ${brl(r.valor)}).` : 'Valor pedido liberado inteiro.'}</em></div>
-          </div>
-          <div class="ap-acts">
-            <button class="btn btn-primary" data-go="apOk" data-id="${r.id}"${pode ? '' : ' disabled'}>${icon('check')}${pode ? 'Aprovar ' + brl(pode) : 'Aprovar'}</button>
-            <button class="btn btn-ghost" data-go="apNo" data-id="${r.id}">${icon('x')}Recusar</button>
-          </div>
-        </div>`;
-      }).join('') : `<div class="card"><p class="empty">${icon('check', 'width:28px;height:28px;display:block;margin:0 auto 10px;color:var(--green-500)')}Nenhum pedido esperando.<br>Quando um garçom ler o QR de um cliente, ele aparece aqui na hora.</p></div>`}
-      <h2 class="ap-sec">Decididos hoje</h2>
-      <div class="card">${done.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Hora</th><th>Cliente</th><th>Mesa / garçom</th><th class="num">Compra</th><th class="num">Cashback</th><th>Status</th></tr></thead><tbody>
-        ${done.map(r => `<tr><td>${hm(r.decidedAt)}</td><td><b>${esc(r.cliente)}</b><small>${r.code}</small></td><td>${r.mesa ? 'Mesa ' + esc(r.mesa) : '—'}<small>${esc(r.garcom)}</small></td>
-          <td class="num">${r.compra ? brl(r.compra) : '—'}</td><td class="num">${r.st === 'aprovado' ? brl(r.aprovado) : brl(r.valor)}</td>
-          <td>${r.st === 'aprovado' ? pill('Aprovado', 'ok') : pill('Recusado', 'err')}<small>${esc(r.st === 'recusado' ? r.motivo : 'por ' + r.by)}</small></td></tr>`).join('')}
-        </tbody></table></div>` : '<p class="empty">Nada decidido hoje ainda.</p>'}</div>`;
-  };
-  V.aprovar.bind = () => {
-    document.querySelectorAll('[data-ap-compra]').forEach(inp => inp.addEventListener('input', () => {
-      const id = inp.dataset.apCompra, r = fila.all().find(x => x.id === id); if (!r) return;
-      apCompra[id] = inp.value;
-      const compra = parseMoney(inp.value), pode = compra > 0 ? canUse(r.valor, compra) : null, card = inp.closest('.ap-card');
-      card.querySelector('.ap-pode b').textContent = pode === null ? '—' : brl(pode);
-      card.querySelector('.ap-pode em').textContent = pode === null ? `Até ${brl(PROGRAM.maxRedeem)} por compra e ${PROGRAM.maxUse}% do valor da compra.` : pode < r.valor ? `Limitado pelas regras do programa (pediu ${brl(r.valor)}).` : 'Valor pedido liberado inteiro.';
-      const btn = card.querySelector('[data-go="apOk"]'); btn.disabled = !pode; btn.innerHTML = icon('check') + (pode ? 'Aprovar ' + brl(pode) : 'Aprovar');
-    }));
-  };
-  const updateApCount = () => {
-    const n = fila.all().filter(r => r.st === 'pendente').length, el = $('apCount');
-    if (el) { el.textContent = n || ''; el.hidden = !n; }
-    document.title = document.title.replace(/^\(\d+\) /, '');
-    if (n && (CAIXA || !GARCOM)) document.title = `(${n}) ` + document.title;
-  };
-
-  // garçom: depois de enviar, acompanha a resposta do caixa na mesma janela
-  const waitSheet = id => {
-    const r = fila.all().find(x => x.id === id); if (!r) return;
-    if (r.st === 'pendente') openSheet('info', sheetHead('info', 'scan', 'Enviado para o caixa', 'Aguardando o caixa aprovar…', `${esc(r.cliente)} · ${r.mesa ? 'Mesa ' + esc(r.mesa) + ' · ' : ''}${brl(r.valor)}`) + `
-        <div class="ap-wait" data-wait="${r.id}"><span></span><span></span><span></span></div>
-        <p class="sh-note">${icon('info')}<span>Pode continuar atendendo. Você recebe a resposta aqui e o cliente vê no app dele.</span></p>
-        <div class="sh-actions"><button class="btn btn-ghost" data-go="close">Fechar</button></div>`);
-    else if (r.st === 'aprovado') openSheet('ok', sheetHead('ok', 'check', 'Aprovado pelo caixa', brl(r.aprovado) + ' de cashback', `${esc(r.cliente)}${r.mesa ? ' · Mesa ' + esc(r.mesa) : ''} · compra de ${brl(r.compra)}`) + `
-        ${r.aprovado < r.valor ? `<p class="sh-note">${icon('info')}<span>O cliente pediu ${brl(r.valor)}, mas as regras do programa liberaram ${brl(r.aprovado)} nesta compra.</span></p>` : ''}
-        <div class="sh-actions"><button class="btn btn-primary" data-go="close">Ok</button></div>`);
-    else openSheet('err', sheetHead('err', 'x', 'Recusado pelo caixa', 'Cashback não aprovado', `${esc(r.cliente)}${r.mesa ? ' · Mesa ' + esc(r.mesa) : ''} · Motivo: ${esc(r.motivo)}`) + `
-        <div class="sh-actions"><button class="btn btn-err" data-go="close">Entendi</button></div>`);
-    $('shBody').dataset.wait = r.id;
+      <h2 class="ap-sec">Baixas de hoje</h2>
+      <div class="card">${lista.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Hora</th><th>Cliente</th><th>Mesa / quem deu baixa</th><th class="num">Cashback usado</th><th>Status</th></tr></thead><tbody>
+        ${lista.map(r => `<tr><td>${hm(r.decidedAt)}</td><td><b>${esc(r.cliente)}</b><small>${r.code}</small></td><td>${r.mesa ? 'Mesa ' + esc(r.mesa) : '—'}<small>${esc(r.garcom)}</small></td><td class="num">${brl(r.aprovado)}</td><td>${pill('Usado', 'ok')}</td></tr>`).join('')}
+        </tbody></table></div>` : '<p class="empty">Nenhuma baixa hoje ainda.<br>Quando um voucher for lido, ele aparece aqui na hora.</p>'}</div>`;
   };
 
   // demonstração: o "leitor" pega o último QR gerado no app do cliente neste navegador (cliente.html → Usar cashback)
@@ -823,7 +761,7 @@
 
   // --- Validar no caixa ---
   V.caixa = () => `<div class="caixa-wrap"><div class="caixa-hero">${pill(GARCOM ? 'Garçom' : 'Caixa', 'dark')}<h1 style="font-size:clamp(28px,4vw,38px);font-weight:800;letter-spacing:-.04em;color:var(--ink-deep)">${GARCOM ? 'Usar cashback na mesa' : 'Validar cashback'}</h1>
-      <p class="muted">${GARCOM ? 'Digite o número da mesa, leia o QR do cliente e envie para o caixa aprovar.' : 'Leia o QR do cliente. O voucher fica reservado até a NFC-e desta venda.'}</p></div>
+      <p class="muted">${GARCOM ? 'Digite o número da mesa, leia o QR do cliente e dê a baixa no voucher.' : 'Leia o QR do cliente e dê a baixa no voucher.'}</p></div>
     <div class="card stack">
       ${GARCOM
         // garçom: número da mesa + leitor. A unidade vem do cadastro dele (TODO: vir da autenticação).
@@ -850,32 +788,21 @@
       }
       const used = VOUCHERS.find(v => v.code === m[0]);
       if (used) { openSheet('warn', sheetHead('warn', 'alert', 'Aviso', 'Voucher já ' + used.st.toLowerCase(), `${used.code} · ${esc(used.c)} · ${brl(used.v)}`) + `<div class="sh-actions"><button class="btn btn-warn" data-go="close">Entendi</button></div>`); return; }
-      const sent = fila.all().find(r => r.code === m[0] && r.st !== 'recusado');
-      if (sent) { if (GARCOM) waitSheet(sent.id); else openSheet('warn', sheetHead('warn', 'alert', 'Aviso', sent.st === 'pendente' ? 'Esse voucher já está esperando aprovação' : 'Voucher já aprovado', `${sent.code} · ${esc(sent.cliente)} · ${brl(sent.valor)}`) + `<div class="sh-actions">${sent.st === 'pendente' ? `<a class="btn btn-primary" href="#aprovar">Ir para aprovações</a>` : ''}<button class="btn btn-ghost" data-go="close">Fechar</button></div>`); return; }
       // QR do cliente: MMV1:VCH-XXXX:cliente:valor — o valor vem no fim
       const qv = parseFloat((raw.match(/:(\d+(?:\.\d{1,2})?)\s*$/) || [])[1]);
       const mesa = GARCOM ? $('cxMesa').value.trim() : '';   // o garçom digita a mesa antes de ler
       const dv = demoVoucher(), nome = dv.payload && dv.payload.includes(m[0]) ? dv.nome : CLIENTS[0].n;
       const c = { n: nome }, val = qv > 0 ? qv : 37.40, buy = 180;
-      if (GARCOM) {
-        // garçom não aprova: manda para o caixa. A mesa já vem no QR.
-        openSheet('ok', sheetHead('ok', 'check', 'Voucher válido', esc(c.n), `${m[0]}`) + `
-          <div class="sh-box"><div class="line"><span>Mesa</span><b class="ap-mesa">${esc(mesa)}</b></div><div class="line"><span>Quer usar de cashback</span><b>${brl(val)}</b></div></div>
-          <p class="sh-note">${icon('info')}<span>O caixa confere o valor da compra e aprova. O cliente vê a resposta no app.</span></p>
-          <div class="sh-actions"><button class="btn btn-primary" data-go="sendFila" data-code="${m[0]}" data-v="${val}" data-n="${esc(c.n)}" data-mesa="${esc(mesa)}">${icon('scan')}Enviar para o caixa aprovar</button><button class="btn btn-ghost" data-go="close">Cancelar</button></div>`);
-        return;
-      }
-      openSheet('ok', sheetHead('ok', 'check', 'Voucher válido', esc(c.n), `${m[0]} · ${unitName($('cxUnit').value)}`) + `
-        <div class="sh-box"><div class="line"><span>Valor que o cliente quer usar</span><b>${brl(val)}</b></div><div class="line"><span>Limite de gasto por compra</span><b>${brl(PROGRAM.maxRedeem)}</b></div><div class="line"><span>Uso máximo (${PROGRAM.maxUse}% da compra de ${brl(buy)})</span><b>${brl(Math.min(val, PROGRAM.maxRedeem, buy * PROGRAM.maxUse / 100))}</b></div></div>
+      const baixaBtn = `<button class="btn btn-primary" data-go="baixa" data-code="${m[0]}" data-v="${Math.min(val, PROGRAM.maxRedeem)}" data-n="${esc(c.n)}" data-mesa="${esc(mesa)}">${icon('check')}Dar baixa de ${brl(Math.min(val, PROGRAM.maxRedeem))}</button><button class="btn btn-ghost" data-go="close">Cancelar</button>`;
+      openSheet('ok', sheetHead('ok', 'check', 'Voucher válido', esc(c.n), `${m[0]}${GARCOM ? '' : ' · ' + unitName($('cxUnit').value)}`) + `
+        <div class="sh-box">${GARCOM ? `<div class="line"><span>Mesa</span><b class="ap-mesa">${esc(mesa)}</b></div>` : ''}<div class="line"><span>Valor que o cliente quer usar</span><b>${brl(val)}</b></div><div class="line"><span>Limite de gasto por compra</span><b>${brl(PROGRAM.maxRedeem)}</b></div></div>
         ${val > PROGRAM.maxRedeem ? `<p class="sh-note">${icon('alert')}<span>O cliente pediu mais que o limite. Só ${brl(PROGRAM.maxRedeem)} será usado.</span></p>` : ''}
-        <p class="sh-note">${icon('info')}<span>O valor fica reservado até a NFC-e desta venda ser registrada.</span></p>
-        <div class="sh-actions"><button class="btn btn-primary" data-go="reserve" data-code="${m[0]}" data-v="${Math.min(val, PROGRAM.maxRedeem)}">Reservar voucher</button><button class="btn btn-ghost" data-go="close">Cancelar</button></div>`);
+        <p class="sh-note">${icon('info')}<span>A baixa é feita na hora e o valor sai do saldo do cliente.</span></p>
+        <div class="sh-actions">${baixaBtn}</div>`);
     });
   };
 
   // ================= ações das janelas =================
-  // os botões Aprovar/Recusar ficam na própria tela (não numa janela): repassa para o mesmo tratamento
-  $('view').addEventListener('click', e => { const b = e.target.closest('[data-go="apOk"], [data-go="apNo"]'); if (b && !b.disabled) onGo(e); });
   $('shBody').addEventListener('click', e => onGo(e));
   function onGo(e) {
     const b = e.target.closest('[data-go]'); if (!b) return;
@@ -923,44 +850,13 @@
       openSheet('ok', sheetHead('ok', 'check', 'Tudo certo', 'Plano ' + p.name + ' ativo!', 'Os recursos já estão liberados.') + `<div class="sh-actions"><button class="btn btn-primary" data-go="close">Fechar</button></div>`);
     }
     if (go === 'planCancel') { PLAN.current = null; $('sidePlan').textContent = 'Sem plano'; closeSheet(); render(true); toast('Assinatura cancelada.'); }
-    if (go === 'reserve') {
-      const v = +b.dataset.v || 37.40, dv = demoVoucher(), nome = dv.payload && dv.payload.includes(b.dataset.code) ? dv.nome : CLIENTS[0].n;
-      const mesa = '';   // lido direto no caixa: sem mesa
-      VOUCHERS.unshift({ code: b.dataset.code, c: nome, v, u: $('cxUnit').value, st: 'Reservado', dt: new Date().toLocaleString('pt-BR').slice(0, 17) });
-      // lido direto no caixa: já entra aprovado no histórico (e o app do cliente fica sabendo)
-      fila.add({ id: 'ap' + Date.now(), code: b.dataset.code, cliente: nome, valor: v, mesa, garcom: 'No caixa', unidade: $('cxUnit').value, at: Date.now(), st: 'aprovado', aprovado: v, compra: 180, by: ME, decidedAt: Date.now() });
-      closeSheet(); $('cxCode').value = ''; $('cxHint').textContent = 'Toque em “Ler QR Code” e aponte para o celular do cliente'; updateApCount(); toast('Voucher reservado. Registre a NFC-e da venda.');
-    }
-    if (go === 'sendFila') {
-      const r = { id: 'ap' + Date.now(), code: b.dataset.code, cliente: b.dataset.n, valor: +b.dataset.v, mesa: b.dataset.mesa || '', garcom: ME, unidade: $('cxUnit').value, at: Date.now(), st: 'pendente' };
-      fila.add(r);
-      $('cxCode').value = ''; if ($('cxMesa')) $('cxMesa').value = ''; $('cxHint').textContent = 'Toque em “Ler QR Code” e aponte para o celular do cliente';
-      waitSheet(r.id); toast('Enviado para o caixa.');
-    }
-    if (go === 'apOk') {
-      const inp = document.querySelector(`[data-ap-compra="${id}"]`), compra = parseMoney(inp ? inp.value : '');
-      if (!(compra > 0)) { if (inp) { inp.classList.add('err'); inp.focus(); } toast('Digite o valor da compra.'); return; }
-      const r = fila.upd(id, x => { if (x.st !== 'pendente') return; x.st = 'aprovado'; x.compra = compra; x.aprovado = canUse(x.valor, compra); x.by = ME; x.decidedAt = Date.now(); });
-      if (!r) return;
-      VOUCHERS.unshift({ code: r.code, c: r.cliente, v: r.aprovado, u: r.unidade || 'u1', st: 'Reservado', dt: new Date().toLocaleString('pt-BR').slice(0, 17) });
-      delete apCompra[id]; render(true); updateApCount();
-      toast(`Aprovado: ${brl(r.aprovado)} para ${r.cliente}. Registre a NFC-e da venda.`);
-    }
-    if (go === 'apNo') {
-      const r = fila.all().find(x => x.id === id); if (!r) return;
-      const motivos = ['Cliente desistiu de usar', 'Valor da compra não confere', 'Conta já foi fechada', 'Suspeita de fraude'];
-      openSheet('err', sheetHead('err', 'x', 'Recusar cashback', esc(r.cliente), `${r.code} · quer usar ${brl(r.valor)}`) + `
-        <div class="ap-motivos" role="radiogroup" aria-label="Motivo">${motivos.map((m, i) => `<label class="ap-mot"><input type="radio" name="apMot" value="${esc(m)}" ${i ? '' : 'checked'}><span>${m}</span></label>`).join('')}
-          <label class="ap-mot"><input type="radio" name="apMot" value="outro"><span>Outro</span></label>
-          <input class="ctl" id="apMotTxt" maxlength="80" placeholder="Escreva o motivo" hidden></div>
-        <div class="sh-actions"><button class="btn btn-err" data-go="apNoOk" data-id="${id}">Recusar</button><button class="btn btn-ghost" data-go="close">Voltar</button></div>`);
-      $('shBody').querySelectorAll('[name="apMot"]').forEach(x => x.addEventListener('change', () => { $('apMotTxt').hidden = x.value !== 'outro' || !x.checked; if (!$('apMotTxt').hidden) $('apMotTxt').focus(); }));
-    }
-    if (go === 'apNoOk') {
-      let m = (document.querySelector('[name="apMot"]:checked') || {}).value || '';
-      if (m === 'outro') { m = $('apMotTxt').value.trim(); if (!m) { $('apMotTxt').classList.add('err'); $('apMotTxt').focus(); return; } }
-      fila.upd(id, x => { if (x.st !== 'pendente') return; x.st = 'recusado'; x.motivo = m; x.by = ME; x.decidedAt = Date.now(); });
-      delete apCompra[id]; closeSheet(); render(true); updateApCount(); toast('Pedido recusado.');
+    if (go === 'baixa') {
+      const v = +b.dataset.v || 37.40, code = b.dataset.code, nome = b.dataset.n, mesa = b.dataset.mesa || '', un = $('cxUnit').value;
+      VOUCHERS.unshift({ code, c: nome, v, u: un, st: 'Usado', dt: new Date().toLocaleString('pt-BR').slice(0, 17) });
+      // grava a baixa (o app do cliente fica sabendo) e mostra no histórico do dia
+      fila.add({ id: 'ap' + Date.now(), code, cliente: nome, valor: v, mesa, garcom: GARCOM ? ME : 'No caixa', unidade: un, at: Date.now(), st: 'aprovado', aprovado: v, by: ME, decidedAt: Date.now() });
+      if ($('cxCode')) $('cxCode').value = ''; if ($('cxMesa')) $('cxMesa').value = ''; $('cxHint').textContent = 'Toque em “Ler QR Code” e aponte para o celular do cliente';
+      openSheet('ok', sheetHead('ok', 'check', 'Baixa feita', brl(v) + ' de cashback', `${esc(nome)}${mesa ? ' · Mesa ' + esc(mesa) : ''} · ${code}`) + `<div class="sh-actions"><button class="btn btn-primary" data-go="close">Ok</button></div>`);
     }
   }
 
@@ -969,16 +865,16 @@
     painel: ['Operação', 'Dashboard'], clientes: ['Operação', 'Clientes'], cliente: ['Clientes', 'Cliente'], transacoes: ['Operação', 'Transações'], vouchers: ['Operação', 'Vouchers'],
     cupons: ['Operação', 'Cupons fiscais'], risco: ['Operação', 'Análise de risco'], cashback: ['Programa', 'Cashback'], missoes: ['Programa', 'Missões'],
     funcionarios: ['Equipe', 'Funcionários'], unidades: ['Equipe', 'Unidades'], chaves: ['Equipe', 'Chaves de API'], configuracoes: ['Equipe', 'Configurações'],
-    plano: ['Configurações', 'Plano e cobrança'], caixa: ['Caixa', 'Validar no caixa'], aprovar: ['Caixa', 'Aprovar cashback']
+    plano: ['Configurações', 'Plano e cobrança'], caixa: ['Caixa', 'Validar no caixa'], baixas: ['Caixa', 'Baixas do dia']
   };
   const route = { name: 'painel', param: null };
   const parse = () => {
     const h = location.hash.slice(1);
-    if (h === 'configuracoes/plano') return GARCOM ? ['caixa', null] : CAIXA ? ['aprovar', null] : ['plano', null];
+    if (h === 'configuracoes/plano') return GARCOM ? ['caixa', null] : CAIXA ? ['baixas', null] : ['plano', null];
     if (h.startsWith('clientes/')) return ['cliente', h.split('/')[1]];
     const name = ROUTES[h] && h !== 'cliente' && h !== 'plano' ? h : 'painel';
     if (GARCOM && !GARCOM_ROUTES.includes(name)) return ['caixa', null];
-    if (CAIXA && !CAIXA_ROUTES.includes(name)) return ['aprovar', null];
+    if (CAIXA && !CAIXA_ROUTES.includes(name)) return ['baixas', null];
     return [name, null];
   };
   function render(keepScroll) {
@@ -999,7 +895,7 @@
     document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('topCaixa').hidden = name === 'caixa';
     closeSheet(); setMenu(false);
-    render(); updateApCount();
+    render();
     if (changed) scrollTo(0, 0);
   };
   addEventListener('hashchange', go);
@@ -1019,24 +915,8 @@
     document.body.classList.add('perfil-caixa');
     const s = meStaff || { n: 'Caixa' };
     $('userName').textContent = s.n; $('userRole').textContent = 'Caixa'; $('userAv').textContent = initials(s.n);
-    if (!location.hash || location.hash === '#painel') history.replaceState(null, '', location.pathname + location.search + '#aprovar');
+    if (!location.hash || location.hash === '#painel') history.replaceState(null, '', location.pathname + location.search + '#baixas');
   }
-  // tempo real: pedido novo chega no caixa / resposta do caixa chega no garçom
-  addEventListener('storage', e => {
-    if (e.key !== FILA_KEY) return;
-    const before = (() => { try { return JSON.parse(e.oldValue) || []; } catch (x) { return []; } })(), now = fila.all();
-    const novos = now.filter(r => r.st === 'pendente' && !before.some(o => o.id === r.id));
-    updateApCount();
-    if (!GARCOM && novos.length) toast(`Novo pedido de cashback: ${novos[0].cliente}${novos[0].mesa ? ' · Mesa ' + novos[0].mesa : ''}`);
-    if (route.name === 'aprovar') {
-      // não tira o cursor de quem está digitando o valor da compra
-      const a = document.activeElement, fid = a && a.dataset ? a.dataset.apCompra : null, pos = fid ? a.selectionStart : null;
-      render(true);
-      if (fid) { const n = document.querySelector(`[data-ap-compra="${fid}"]`); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(pos, pos); } catch (x) {} } }
-    }
-    const w = $('shBody').dataset.wait;
-    if (w && !sheet.hidden) { const r = now.find(x => x.id === w), o = before.find(x => x.id === w); if (r && (!o || o.st !== r.st)) waitSheet(w); }
-  });
   if (PLAN.current) $('sidePlan').textContent = 'Plano ' + PLANS[PLAN.current].name;
   updateRiskCount();
   go();

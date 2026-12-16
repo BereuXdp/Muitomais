@@ -1317,7 +1317,7 @@
     clearInterval(useTimer); useCode = null;
     $('sheetBox').className = 'sheet t-' + (r.st === 'aprovado' ? 'ok' : 'err');
     $('shBody').innerHTML = r.st === 'aprovado'
-      ? `<span class="sh-ic">${icon('check')}</span><p class="sh-kicker">Aprovado pelo caixa</p>
+      ? `<span class="sh-ic">${icon('check')}</span><p class="sh-kicker">Baixa feita</p>
         <h2 class="sh-title" id="shTitle" tabindex="-1">Cashback usado!</h2>
         <p class="sh-sub">${esc(RESTS[useRest].n)}${r.mesa ? ' · Mesa ' + esc(r.mesa) : ''}</p>
         <div class="sh-box"><div class="receipt-line"><span>Descontado da sua conta</span><b class="big money">${brl(r.aprovado)}</b></div>
@@ -1331,7 +1331,7 @@
         <p class="sh-note">${icon('info')}<span>Seu saldo continua na carteira. Fale com o garçom se precisar.</span></p>
         <div class="res-actions"><button class="btn btn-err" data-use>Tentar de novo</button><button class="btn btn-ghost" data-act="close">Fechar</button></div>`;
     requestAnimationFrame(() => $('shTitle').focus({ preventScroll: true }));
-    toast(r.st === 'aprovado' ? `Cashback aprovado: ${brl(r.aprovado)}` : 'O caixa recusou o uso do cashback');
+    toast(r.st === 'aprovado' ? `Cashback usado: ${brl(r.aprovado)}` : 'O caixa recusou o uso do cashback');
   });
   document.addEventListener('click', e => {
     if (e.target.closest('[data-use]')) openUse(false);

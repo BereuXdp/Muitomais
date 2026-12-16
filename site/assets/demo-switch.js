@@ -5,7 +5,7 @@
   const atual = /cliente\.html/.test(location.pathname) ? 'cliente' : perfil === 'caixa' ? 'caixa' : perfil === 'garcom' ? 'garcom' : 'admin';
   const CONTAS = [
     ['admin', 'Admin', 'Vê e configura tudo', 'empresa.html#painel'],
-    ['caixa', 'Caixa', 'Aprova o uso de cashback', 'empresa.html?perfil=caixa#aprovar'],
+    ['caixa', 'Caixa', 'Lê vouchers e dá baixa', 'empresa.html?perfil=caixa#baixas'],
     ['garcom', 'Garçom', 'Mesa + leitor de QR Code', 'empresa.html?perfil=garcom#caixa'],
     ['cliente', 'Cliente', 'App do cliente', 'cliente.html#inicio']
   ];
