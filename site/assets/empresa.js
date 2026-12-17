@@ -497,7 +497,7 @@
   };
 
   // --- Vouchers (crédito que a empresa dá ao cliente dentro do app) ---
-  const vcSt = v => MMW.status(v), vcPill = s => pill(s, s === 'Ativo' ? 'ok' : s === 'Usado' ? 'info' : s === 'Aguardando cadastro' ? 'warn' : 'err');
+  const vcSt = v => MMW.status(v), vcPill = s => pill(s, s === 'Ativo' ? 'ok' : s === 'Usado' ? 'info' : (s === 'Aguardando cadastro' || s === 'Aguardando resgate') ? 'warn' : 'err');
   V.vouchers = () => {
     MMW.runDue();
     const L = MMW.all(), ativos = L.filter(v => vcSt(v) === 'Ativo'), rec = MMW.recs().filter(r => r.ativo);
@@ -510,7 +510,7 @@
     ${rec.length ? `<h2 class="ap-sec">Envios automáticos</h2><div class="card">${rec.map(r => `<div class="item"><span class="item-ic">${icon('refresh')}</span><div class="item-body"><b>${brl(r.valor)} para ${esc(MMW.userName(r.owner))}</b><p>Todo dia ${r.dia} · validade de ${r.meses} meses · ${r.lojas.includes('todas') ? 'todas as lojas' : r.lojas.map(MMW.storeName).join(', ')} · próximo envio em ${MMW.fmt(r.proxima)}</p></div>${CAIXA || GARCOM ? '' : `<button class="btn btn-ghost btn-sm" data-go="vcStop" data-id="${r.id}">Parar</button>`}</div>`).join('')}</div>` : ''}
     <h2 class="ap-sec">Vouchers emitidos</h2>
     <div class="card">${L.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Série</th><th>Quem recebeu</th><th>Lojas</th><th class="num">Valor</th><th class="num">Saldo</th><th>Validade</th><th>Status</th></tr></thead><tbody>
-    ${L.map(v => `<tr><td><b>${v.serial}</b><small>${v.origem === 'transferencia' ? 'Transferido por ' + esc(v.de || '') : v.origem === 'recorrencia' ? 'Envio automático' : 'Criado pela empresa'}</small></td><td><b style="font-weight:600">${v.owner ? esc(MMW.userName(v.owner)) : 'Ainda sem conta'}</b><small>${esc(v.owner ? MMW.userEmail(v.owner) : v.pendEmail)}</small></td><td>${esc(MMW.lojasTxt(v))}</td><td class="num">${brl(v.valor)}</td><td class="num">${brl(v.saldo)}</td><td>${MMW.fmt(v.validade)}</td><td>${vcPill(vcSt(v))}</td></tr>`).join('')}
+    ${L.map(v => `<tr><td><b>${v.serial}</b><small>${v.origem === 'transferencia' ? 'Transferido por ' + esc(v.de || '') : v.origem === 'recorrencia' ? 'Envio automático' : 'Criado pela empresa'}</small></td><td><b style="font-weight:600">${v.owner ? esc(MMW.userName(v.owner)) : (v.pendCode ? 'Enviado por QR / código' : 'Ainda sem conta')}</b><small>${esc(v.owner ? MMW.userEmail(v.owner) : (v.pendCode ? v.pendCode : v.pendEmail))}</small></td><td>${esc(MMW.lojasTxt(v))}</td><td class="num">${brl(v.valor)}</td><td class="num">${brl(v.saldo)}</td><td>${MMW.fmt(v.validade)}</td><td>${vcPill(vcSt(v))}</td></tr>`).join('')}
     </tbody></table></div>` : '<p class="empty">Nenhum voucher ainda. Toque em Criar voucher.</p>'}</div>
     <h2 class="ap-sec">Leituras de cashback no caixa</h2>
     <div class="card">${VOUCHERS.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Código</th><th>Cliente</th><th>Unidade</th><th class="num">Valor</th><th>Status</th><th>Data</th></tr></thead><tbody>${VOUCHERS.map(v => `<tr><td><b>${v.code}</b></td><td>${esc(v.c)}</td><td>${unitName(v.u)}</td><td class="num">${brl(v.v)}</td><td>${pill(v.st, v.st === 'Usado' ? 'ok' : v.st === 'Reservado' ? 'info' : '')}</td><td>${v.dt}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nenhuma leitura ainda.</p>'}</div>`;
@@ -877,7 +877,7 @@
         : sel('cxUnit', 'Unidade deste caixa', UNITS.filter(u => u.on).map(u => [u.id, u.n]), 'u1')}
       <label class="field gm-mesa"><span>1. Número da mesa</span><input class="ctl" id="cxMesa" inputmode="text" maxlength="8" autocomplete="off" placeholder="Ex.: 12"></label>
       <div id="mpanel"></div>
-      <p class="gm-step">2. Leia o QR Code no celular do cliente</p>
+      <p class="gm-step">2. Leia o QR Code de cada pessoa da mesa, um por vez</p>
       <div class="scan-box" id="cxScan"><span class="frame"></span><span class="line"></span><p id="cxHint">Toque em “Ler QR Code” e aponte para o celular do cliente</p></div>
       <button class="btn btn-primary" id="cxRead" style="height:${GARCOM ? 60 : 52}px">${icon('scan')}Ler QR Code</button>
       ${GARCOM ? '' : `<label class="field"><span>Conteúdo do QR (voucher ou cashback)</span><textarea class="ctl" id="cxCode" placeholder="Ou cole aqui o conteúdo lido pelo leitor do caixa"></textarea></label>
@@ -909,13 +909,19 @@
       const ap = mesaAPagar(mesa);
       if (ap === 0) return fail('A conta desta mesa já está coberta', 'Não falta nada para pagar, então não dá para usar mais cashback.');
       // o restaurante aceita até PROGRAM.maxRedeem de cashback por conta (soma de todos da mesa)
-      const usado = cbUsadoMesa(mesa), resta = Math.max(0, r2(PROGRAM.maxRedeem - usado)), pode = r2(Math.min(resta, ap));
-      if (resta === 0) return fail('Limite de cashback da mesa atingido', `O restaurante aceita até ${brl(PROGRAM.maxRedeem)} de cashback por conta e a mesa ${esc(mesa)} já usou ${brl(usado)}.`);
+      // regras do programa na baixa (como no app real): mínimo, limite em R$ por conta e % da compra (precisa do consumo da mesa)
+      const usado = cbUsadoMesa(mesa), base = consumoAll()[mesaKey(mesa)] || 0, resta = Math.max(0, r2(PROGRAM.maxRedeem - usado));
+      if (val < PROGRAM.minRedeem) return fail('Abaixo do mínimo', `O mínimo para usar cashback aqui é ${brl(PROGRAM.minRedeem)}.`);
+      if (PROGRAM.maxUse < 100 && !base) return fail('Falta o consumo da mesa', `Este restaurante deixa usar até ${PROGRAM.maxUse}% da compra em cashback. Digite o consumo da mesa e leia o QR de novo.`);
+      const byPct = base ? Math.max(0, r2(Math.floor(base * PROGRAM.maxUse) / 100 - usado)) : Infinity;
+      const caps = [{ v: resta, why: 'limite de cashback por conta' }, { v: byPct, why: `o restaurante aceita até ${PROGRAM.maxUse}% da compra` }, { v: ap, why: 'é o que falta pagar na mesa' }];
+      const tight = caps.reduce((a, c) => (c.v < a.v ? c : a)), pode = r2(tight.v);
+      if (pode < PROGRAM.minRedeem) return fail('Limite de cashback da mesa atingido', `Não dá para usar mais cashback nesta mesa: ${tight.why}${usado ? ' e já foram usados ' + brl(usado) : ''}.`);
       // acima do que o restaurante aceita (limite por conta ou o que falta pagar): não aceita, o cliente gera outro QR com o valor certo
-      if (val > pode + 0.004) return fail('Valor acima do que o restaurante aceita', `O cliente pediu ${brl(val)}, mas o máximo agora é ${brl(pode)} (${pode < resta ? 'é o que falta pagar na mesa' : 'limite de cashback por conta'}). Peça para ele gerar outro QR com até ${brl(pode)}.`);
+      if (val > pode + 0.004) return fail('Valor acima do que o restaurante aceita', `O cliente pediu ${brl(val)}, mas o máximo agora é ${brl(pode)} (${tight.why}). Peça para ele gerar outro QR com até ${brl(pode)}.`);
       const uso = r2(val);
       openSheet('ok', sheetHead('ok', 'check', 'Cashback válido', esc(nome), `${m[0]} · ${unitName(unit)}`) + `
-        <div class="sh-box"><div class="line"><span>Mesa</span><b class="ap-mesa">${esc(mesa)}</b></div><div class="line"><span>Valor que o cliente quer usar</span><b>${brl(val)}</b></div><div class="line"><span>Cashback que o restaurante aceita por conta</span><b>${brl(PROGRAM.maxRedeem)}</b></div>${usado ? `<div class="line"><span>Já usado nesta mesa</span><b>${brl(usado)}</b></div>` : ''}<div class="line"><span>Ainda pode usar nesta conta</span><b>${brl(pode)}</b></div>${mesaLines(mesa, uso)}</div>
+        <div class="sh-box"><div class="line"><span>Mesa</span><b class="ap-mesa">${esc(mesa)}</b></div><div class="line"><span>Valor que o cliente quer usar</span><b>${brl(val)}</b></div><div class="line"><span>Cashback que o restaurante aceita por conta</span><b>${brl(PROGRAM.maxRedeem)}</b></div>${PROGRAM.maxUse < 100 && base ? `<div class="line"><span>Limite pelo % da compra (${PROGRAM.maxUse}%)</span><b>${brl(Math.floor(base * PROGRAM.maxUse) / 100)}</b></div>` : ''}${usado ? `<div class="line"><span>Já usado nesta mesa</span><b>${brl(usado)}</b></div>` : ''}<div class="line"><span>Ainda pode usar nesta conta</span><b>${brl(pode)}</b></div>${mesaLines(mesa, uso)}</div>
         ${compra}
         <p class="sh-note">${icon('info')}<span>A baixa é feita na hora e o valor sai do saldo do cliente.</span></p>
         <div class="sh-actions"><button class="btn btn-primary" data-go="baixa" data-fonte="cashback" data-code="${m[0]}" data-v="${uso}" data-n="${esc(nome)}" data-mesa="${esc(mesa)}">${icon('check')}Dar baixa de ${brl(uso)}</button><button class="btn btn-ghost" data-go="close">Cancelar</button></div>`);
@@ -1003,7 +1009,7 @@
       const c = $('mpCons'); if (!c) return;
       c.addEventListener('input', () => { const all = consumoAll(), v = parseMoney(c.value); if (v > 0) all[mesaKey(m)] = v; else delete all[mesaKey(m)]; localStorage.setItem(CONSUMO_K, JSON.stringify(all)); const keep = c.value, p = box.querySelector('.mp-h'), l = box.querySelector('.mp-lines'); const t = document.createElement('div'); t.innerHTML = mesaResumo(m); p.innerHTML = t.querySelector('.mp-h').innerHTML; l.innerHTML = t.querySelector('.mp-lines').innerHTML; c.value = keep; });
     };
-    box.addEventListener('click', e => { const b = e.target.closest('[data-fechar]'); if (!b) return; fecharMesa(b.dataset.fechar); render(); toast('Conta da mesa ' + b.dataset.fechar + ' fechada.'); });
+    box.addEventListener('click', e => { const b = e.target.closest('[data-fechar]'); if (!b) return; askFechar(b.dataset.fechar, render); });
     inp.addEventListener('input', render); mpRefresh = render; render();
   };
   // linhas extras nas janelas de baixa: consumo da mesa e quanto fica a pagar
@@ -1019,6 +1025,22 @@
   const fechadas = () => { try { return JSON.parse(localStorage.getItem(CLOSE_K)) || {}; } catch (e) { return {}; } };
   const fecharMesa = m => { const f = fechadas(), c = consumoAll(); f[mesaKey(m)] = Date.now(); localStorage.setItem(CLOSE_K, JSON.stringify(f)); delete c[mesaKey(m)]; localStorage.setItem(CONSUMO_K, JSON.stringify(c)); };
   const mesaUsos = m => fila.all().filter(r => r.st === 'aprovado' && isToday(r.decidedAt) && mesaKey(r.mesa) === mesaKey(m) && r.decidedAt > (fechadas()[mesaKey(m)] || 0));
+  // fechar a conta da mesa: confirma com o resumo e, depois de fechar, diz quanto cobrar (igual ao app real)
+  let afterFechar = null;
+  const billBox = m => {
+    const usos = mesaUsos(m), cons = consumoAll()[mesaKey(m)] || 0, cb = usos.filter(r => r.fonte !== 'voucher').reduce((a, r) => a + r.aprovado, 0), vc = usos.filter(r => r.fonte === 'voucher').reduce((a, r) => a + r.aprovado, 0);
+    return { cons, cb, vc, pagar: cons > 0 ? Math.max(0, r2(cons - cb - vc)) : null, html: `<div class="sh-box"><div class="line"><span>Mesa</span><b class="ap-mesa">${esc(mesaKey(m))}</b></div><div class="line"><span>Consumido</span><b>${cons ? brl(cons) : '—'}</b></div><div class="line"><span>Cashback usado</span><b>− ${brl(cb)}</b></div><div class="line"><span>Voucher usado</span><b>− ${brl(vc)}</b></div><div class="line cm-total"><span>Cobrar do cliente</span><b>${cons ? brl(Math.max(0, r2(cons - cb - vc))) : '—'}</b></div></div>` };
+  };
+  const askFechar = (m, cb) => {
+    afterFechar = cb || null; const b = billBox(m);
+    openSheet('info', sheetHead('info', 'check', 'Mesa ' + esc(mesaKey(m)), 'Fechar a conta da mesa?', 'Confira o resumo. Depois de fechar, a mesa fica livre e a próxima leitura nela abre uma conta nova.') + b.html +
+      `<div class="sh-actions"><button class="btn btn-primary" data-go="fecharok" data-mesa="${esc(mesaKey(m))}">Fechar conta</button><button class="btn btn-ghost" data-go="close">Voltar e ler mais QR</button></div>`);
+  };
+  const doFechar = m => {
+    const b = billBox(m); fecharMesa(m);
+    openSheet('ok', sheetHead('ok', 'check', 'Conta fechada', 'Mesa ' + esc(mesaKey(m)) + ' fechada', b.pagar !== null ? 'Cobre ' + brl(b.pagar) + ' do cliente na maquininha ou no caixa.' : 'Pronto. A mesa está livre para a próxima conta.') + b.html + '<div class="sh-actions"><button class="btn btn-primary" data-go="close">Ok</button></div>');
+    if (afterFechar) afterFechar();
+  };
   let contaMesa = '';
   const contaCard = m => {
     const usos = mesaUsos(m), cons = consumoAll()[mesaKey(m)] || 0;
@@ -1059,7 +1081,7 @@
       const i = $('cmCons'); if (!i) return;
       i.addEventListener('input', () => { const all = consumoAll(), v = parseMoney(i.value); if (v > 0) all[mesaKey(contaMesa)] = v; else delete all[mesaKey(contaMesa)]; localStorage.setItem(CONSUMO_K, JSON.stringify(all)); const keep = i.value; $('cmOut').innerHTML = contaCard(contaMesa); const n = $('cmCons'); n.value = keep; n.focus(); n.setSelectionRange(keep.length, keep.length); bindCons(); });
     };
-    $('cmOut').addEventListener('click', e => { const b = e.target.closest('[data-fechar]'); if (!b) return; fecharMesa(b.dataset.fechar); show(b.dataset.fechar); toast('Conta da mesa ' + b.dataset.fechar + ' fechada.'); });
+    $('cmOut').addEventListener('click', e => { const b = e.target.closest('[data-fechar]'); if (!b) return; askFechar(b.dataset.fechar, () => show(b.dataset.fechar)); });
     $('cmOpen').addEventListener('click', () => show($('cmMesa').value));
     $('cmMesa').addEventListener('keydown', e => { if (e.key === 'Enter') show($('cmMesa').value); });
     document.querySelectorAll('[data-cm]').forEach(b => b.addEventListener('click', () => show(b.dataset.cm)));
@@ -1074,6 +1096,7 @@
     const b = e.target.closest('[data-go]'); if (!b) return;
     const go = b.dataset.go, id = b.dataset.id;
     const req = ids => { let ok = true; ids.forEach(i => { const el = $(i); const bad = !el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value)); el.classList.toggle('err', bad); if (bad && ok) { el.focus(); ok = false; } }); return ok; };
+    if (go === 'fecharok') return doFechar(b.dataset.mesa);
     if (go === 'close') return closeSheet();
     if (go === 'copyKey') { navigator.clipboard?.writeText($('keyTxt').textContent).then(() => toast('Chave copiada.'), () => toast('Selecione e copie a chave.')); return; }
     if (go === 'invite') { if (!req(['inName', 'inMail'])) return; STAFF.push({ n: $('inName').value.trim(), e: $('inMail').value.trim(), r: $('inRole').value, st: 'INVITED' }); closeSheet(); render(); toast('Convite enviado.'); }

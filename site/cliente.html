@@ -278,6 +278,14 @@
   .use-quick button[aria-pressed="true"] { background: var(--ink-deep); border-color: var(--ink-deep); color: #fff; }
   .field-use { margin-top: 18px; display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
   .field-use select { height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink-deep); }
+  .tr-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-top: 16px; border-radius: 14px; background: var(--soft, #eef3f0); }
+  .tr-seg button { height: 40px; border: 0; border-radius: 11px; background: transparent; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .tr-seg button .ic { width: 16px; height: 16px; }
+  .tr-seg button[aria-pressed="true"] { background: #fff; color: var(--forest-800); box-shadow: 0 1px 3px rgba(10,40,28,.14); }
+  .tr-code { margin: 14px 0 0; text-align: center; font-size: 28px; font-weight: 800; letter-spacing: .14em; color: var(--ink-deep); }
+  .field-use input { width: 100%; height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink-deep); transition: border-color .15s, box-shadow .15s; }
+  .field-use input::placeholder { color: var(--ink-3, #9aa3ad); font-weight: 500; }
+  .field-use input:focus { outline: 0; border-color: var(--green-500); box-shadow: 0 0 0 4px rgba(15,163,110,.18); }
   .field-use select:focus { outline: 0; border-color: var(--green-500); box-shadow: 0 0 0 4px rgba(15,163,110,.18); }
   .use-limit { margin-top: 10px; display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; color: var(--ink-3); }
   .use-limit .ic { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--green-500); }
@@ -769,7 +777,7 @@
           <div class="stat"><small>Cashback</small><strong class="money">R$ 48,30</strong><em style="color:#a86b00">A liberar: R$ 12,40 (1 nota em validação)</em></div>
           <div class="stat"><small>Voucher</small><strong class="money" data-w="vch">R$ 0,00</strong><em style="color:#a86b00">A liberar: <span class="money" data-w="next">—</span></em><button class="btn btn-primary btn-use" type="button" data-vuse><svg class="ic"><use href="#i-qr"/></svg>Usar voucher</button></div>
         </div>
-        <h3 class="sec-t" style="margin-top:20px">Meus vouchers</h3>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px"><h3 class="sec-t" style="margin:0">Meus vouchers</h3><button class="btn btn-ghost" style="height:38px;padding:0 14px" type="button" data-vredeem><svg class="ic"><use href="#i-qr"/></svg>Resgatar código</button></div>
         <div class="card"><div id="vchList"></div><p class="sh-note" style="margin:10px 4px 2px"><svg class="ic"><use href="#i-info"/></svg><span>Voucher pode ser transferido para qualquer pessoa, só com o e-mail. Cashback não: ele só serve na sua conta ou na mesa.</span></p></div>
         <div id="vchHist"></div>
         <div class="w-actions" style="margin-top:18px">
@@ -1368,7 +1376,7 @@
   // ---------- vouchers na carteira ----------
   // O voucher é crédito dado pela empresa: cai direto na conta, tem número de série único e validade.
   // Cashback NÃO se transfere; voucher sim (inteiro ou em parte).
-  const vcStatPill = s => `<span class="pill ${s === 'Ativo' ? 'ok' : s === 'Usado' ? 'split' : s === 'Aguardando cadastro' ? 'wait' : 'exp'}">${s}</span>`;
+  const vcStatPill = s => `<span class="pill ${s === 'Ativo' ? 'ok' : s === 'Usado' ? 'split' : (s === 'Aguardando cadastro' || s === 'Aguardando resgate') ? 'wait' : 'exp'}">${s}</span>`;
   const whenTxt = d => d < 0 ? 'atrasado' : d === 0 ? 'hoje' : d === 1 ? 'amanhã' : `em ${d} dias`;
   const voucherTotals = () => {
     const bal = MMW.balance(MMW.ME), next = MMW.scheduled(MMW.ME)[0];
@@ -1386,10 +1394,10 @@
     box.innerHTML = `${sch.map(r => `<div class="act"><span class="act-ic gift">${icon('clock')}</span><div class="act-body"><b>A liberar: ${brl(r.valor)}</b><small>Cai ${whenTxt(MMW.daysUntil(r.proxima))} (${MMW.fmt(r.proxima)}) · todo dia ${r.dia}</small></div><span class="pill wait">Agendado</span></div>`).join('')}
       ${L.length ? L.map(v => { const st = MMW.status(v); return `<button class="act vch-row" data-vch="${v.serial}" type="button"><span class="act-ic">${icon('qr')}</span><div class="act-body"><b>${brl(v.saldo)}${v.saldo < v.valor ? ` <em class="vch-of">de ${brl(v.valor)}</em>` : ''}</b><small>${esc(MMW.lojasTxt(v))} · vence ${MMW.fmt(v.validade)}</small></div>${vcStatPill(st)}</button>`; }).join('') : (sch.length ? '' : '<p class="empty">Você ainda não tem vouchers.</p>')}`;
     const pend = MMW.pendingBy(MMW.ME);
-    box.innerHTML += pend.map(p => `<div class="act"><span class="act-ic">${icon('clock')}</span><div class="act-body"><b>${brl(p.saldo)} para ${esc(p.pendEmail)}</b><small>Aguardando a pessoa criar a conta · vence ${MMW.fmt(p.validade)}</small></div><button class="btn btn-ghost" style="height:36px;padding:0 12px" type="button" data-vundo="${p.serial}">Desfazer</button></div>`).join('');
+    box.innerHTML += pend.map(p => `<div class="act"><span class="act-ic">${icon(p.pendCode ? 'qr' : 'clock')}</span><div class="act-body"><b>${brl(p.saldo)} ${p.pendCode ? 'por QR / código' : 'para ' + esc(p.pendEmail)}</b><small>${p.pendCode ? 'Aguardando resgate · ' + p.pendCode : 'Aguardando a pessoa criar a conta'} · vence ${MMW.fmt(p.validade)}</small></div>${p.pendCode ? `<button class="btn btn-ghost" style="height:36px;padding:0 12px" type="button" data-vgift="${p.serial}">Ver QR</button>` : ''}<button class="btn btn-ghost" style="height:36px;padding:0 12px" type="button" data-vundo="${p.serial}">Desfazer</button></div>`).join('');
     voucherTotals();
     const hist = MMW.transfers().filter(t => t.de === MMW.ME || t.para === MMW.ME).slice(0, 6);
-    const hb = $('vchHist'); if (hb) hb.innerHTML = hist.length ? `<h3 class="sec-t" style="margin-top:22px">Transferências</h3><div class="card">${hist.map(t => `<div class="act"><span class="act-ic">${icon('users')}</span><div class="act-body"><b>${t.de === MMW.ME ? 'Enviado para ' + esc(MMW.userName(t.para)) : 'Recebido de ' + esc(MMW.userName(t.de))}</b><small>${new Date(t.at).toLocaleString('pt-BR').slice(0, 17)} · ${t.origem} → ${t.destino}</small></div><b class="money ${t.de === MMW.ME ? '' : 'val-pos'}">${t.de === MMW.ME ? '− ' : '+ '}${brl(t.valor)}</b></div>`).join('')}</div>` : '';
+    const hb = $('vchHist'); if (hb) hb.innerHTML = hist.length ? `<h3 class="sec-t" style="margin-top:22px">Transferências</h3><div class="card">${hist.map(t => `<div class="act"><span class="act-ic">${icon('users')}</span><div class="act-body"><b>${t.de === MMW.ME ? (t.codigo && !t.para ? 'Envio por código desfeito' : 'Enviado para ' + esc(MMW.userName(t.para))) : 'Recebido de ' + esc(MMW.userName(t.de))}${t.codigo && t.para && t.de !== MMW.ME ? ' (por código)' : ''}</b><small>${new Date(t.at).toLocaleString('pt-BR').slice(0, 17)} · ${t.origem} → ${t.destino}</small></div><b class="money ${t.de === MMW.ME ? '' : 'val-pos'}">${t.de === MMW.ME ? '− ' : '+ '}${brl(t.valor)}</b></div>`).join('')}</div>` : '';
   };
   const vSheet = html => { if (sheet.hidden) lastFocus = document.activeElement; $('sheetBox').className = 'sheet t-ok'; $('shBody').innerHTML = html; showSheet(); requestAnimationFrame(() => { const t = $('shTitle'); if (t) t.focus({ preventScroll: true }); }); };
   const openVoucher = ser => {
@@ -1404,22 +1412,62 @@
       ${st === 'Vencido' ? `<p class="sh-note">${icon('info')}<span>Voucher vencido não pode ser usado nem transferido.</span></p>` : ''}
       <div class="res-actions">${st === 'Ativo' ? `<button class="btn btn-primary" data-vtr="${v.serial}">${icon('users')}Transferir</button><button class="btn btn-ghost" data-src-go="vch">${icon('qr')}Usar agora</button>` : `<button class="btn btn-ghost" data-act="close">Fechar</button>`}</div>`);
   };
-  const openTransfer = ser => {
+  // transferir voucher: por e-mail ou por QR Code / código
+  const giftLink = code => { const u = new URL(location.href); u.search = '?resgatar=' + code; u.hash = 'carteira'; return u.href; };
+  const trCopy = (text, okMsg) => {
+    const fallback = () => { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); const ok = safe(() => document.execCommand('copy')); t.remove(); return ok; };
+    const done = ok => toast(ok ? okMsg : 'Não deu para copiar: ' + text);
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => done(true), () => done(fallback()));
+    else done(fallback());
+  };
+  const giftAct = (a, code) => {
+    const link = giftLink(code);
+    if (a === 'copy') trCopy(code, 'Código copiado.');
+    else if (a === 'link') trCopy(link, 'Link copiado. Mande para quem vai receber.');
+    else if (a === 'send') {
+      const text = `Te mandei um voucher no Muito Mais. Resgate com o código ${code}`;
+      if (navigator.share) navigator.share({ title: 'Voucher no Muito Mais', text, url: link }).catch(() => {});
+      else window.open('https://wa.me/?text=' + encodeURIComponent(text + '\n' + link), '_blank', 'noopener');
+    }
+  };
+  const openGift = ser => {
+    const v = MMW.all().find(x => x.serial === ser && x.pendCode); if (!v) { toast('Este código já foi resgatado.'); return; }
+    const code = v.pendCode;
+    vSheet(`<span class="sh-ic">${icon('qr')}</span><p class="sh-kicker">Voucher por QR / código</p><h2 class="sh-title" id="shTitle" tabindex="-1">${brl(v.saldo)} reservados</h2>
+      <p class="sh-sub">Quem ler o QR Code ou digitar o código recebe o voucher. Vale para o primeiro que resgatar.</p>
+      <div class="use-qr">${qrSvg(giftLink(code)) || '<p class="muted" style="text-align:center;font-size:14px">Não foi possível desenhar o QR. Use o código abaixo.</p>'}</div>
+      <p class="tr-code" aria-label="Código do voucher">${code}</p>
+      <div class="sh-box" style="margin-top:14px"><div class="receipt-line"><span>Vale até</span><b>${MMW.fmt(v.validade)}</b></div><div class="receipt-line"><span>Onde vale</span><b>${esc(MMW.lojasTxt(v))}</b></div></div>
+      <div class="res-actions"><button class="btn btn-primary" data-gift="send" data-code="${code}">${icon('share')}Enviar</button><button class="btn btn-ghost" data-gift="copy" data-code="${code}">${icon('copy')}Copiar código</button></div>
+      <div class="res-actions" style="margin-top:8px"><button class="btn btn-ghost" data-gift="link" data-code="${code}">Copiar link</button><button class="btn btn-ghost" data-vundo="${v.serial}" data-act="close">Desfazer envio</button></div>
+      <p class="sh-note" style="margin-top:12px">${icon('info')}<span>Enquanto ninguém resgatar, o valor fica reservado e você pode desfazer o envio.</span></p>`);
+  };
+  const openTransfer = (ser, mode) => {
     const v = MMW.all().find(x => x.serial === ser); if (!v) return;
-    vSheet(`<button class="sp-back" data-vch="${ser}">${icon('back')}Voltar</button><p class="sh-kicker">Transferir voucher</p><h2 class="sh-title" id="shTitle" tabindex="-1">Para quem?</h2>
-      <p class="sh-sub">Para qualquer pessoa, só com o e-mail. Você pode mandar só uma parte.</p>
+    mode = mode === 'code' ? 'code' : 'email';
+    const em = mode === 'email';
+    vSheet(`<button class="sp-back" data-vch="${ser}">${icon('back')}Voltar</button><p class="sh-kicker">Transferir voucher</p><h2 class="sh-title" id="shTitle" tabindex="-1">${em ? 'Para quem?' : 'Quanto você quer mandar?'}</h2>
+      <div class="tr-seg" role="group" aria-label="Como transferir"><button type="button" data-trmode="email" aria-pressed="${em}">${icon('users')}Por e-mail</button><button type="button" data-trmode="code" aria-pressed="${!em}">${icon('qr')}QR Code / código</button></div>
+      <p class="sh-sub" style="margin-top:14px">${em ? 'Para qualquer pessoa, só com o e-mail. Você pode mandar só uma parte.' : 'Você gera um QR Code e um código. Quem resgatar primeiro recebe. Pode mandar só uma parte.'}</p>
       <form id="trForm" novalidate>
-        <label class="field-use"><span>E-mail de quem vai receber</span><input id="trTo" type="email" inputmode="email" autocomplete="off" placeholder="nome@email.com"></label>
+        ${em ? `<label class="field-use"><span>E-mail de quem vai receber</span><input id="trTo" type="email" inputmode="email" autocomplete="off" placeholder="nome@email.com"></label>` : ''}
         <label class="use-amount"><span>R$</span><input id="trVal" inputmode="decimal" autocomplete="off" value="${v.saldo.toFixed(2).replace('.', ',')}" aria-label="Valor a transferir"></label>
         <p class="use-limit" id="trInfo">${icon('info')}<span>Saldo deste voucher: <b class="money">${brl(v.saldo)}</b>. A outra pessoa recebe um voucher novo com a mesma validade (${MMW.fmt(v.validade)}) e as mesmas lojas.</span></p>
         <p class="sp-err" id="trErr" aria-live="polite"></p>
-        <div class="res-actions"><button class="btn btn-primary" type="submit">Transferir</button></div>
+        <div class="res-actions"><button class="btn btn-primary" type="submit">${em ? 'Transferir' : 'Gerar QR Code e código'}</button></div>
       </form>`);
+    document.querySelectorAll('[data-trmode]').forEach(b => b.addEventListener('click', () => openTransfer(ser, b.dataset.trmode)));
     const info = () => { const x = parseBRL($('trVal').value); const rest = Math.round((v.saldo - (x || 0)) * 100) / 100; $('trInfo').innerHTML = `${icon('info')}<span>${x > 0 && x <= v.saldo ? `Você manda <b class="money">${brl(x)}</b> e fica com <b class="money">${brl(rest)}</b> neste voucher.` : `Saldo deste voucher: <b class="money">${brl(v.saldo)}</b>.`}</span>`; };
     $('trVal').addEventListener('input', info);
     $('trForm').addEventListener('submit', e => {
       e.preventDefault();
-      const dest = MMW.byEmail($('trTo').value), x = parseBRL($('trVal').value), to = dest ? dest.id : '';
+      const x = parseBRL($('trVal').value);
+      if (!em) {
+        const g = MMW.gift(MMW.ME, x, ser);
+        if (!g.ok) { $('trErr').textContent = g.err; return; }
+        renderVouchers(); openGift(g.novo.serial); toast(`${brl(x)} reservados no código ${g.code}.`); return;
+      }
+      const dest = MMW.byEmail($('trTo').value);
       if (!$('trTo').value.trim()) { $('trErr').textContent = 'Digite o e-mail de quem vai receber.'; return; }
       const r = MMW.transfer(MMW.ME, dest ? dest.id : $('trTo').value, x, ser), nome = r.ok ? (dest ? dest.n : r.para) : '';
       if (!r.ok) { $('trErr').textContent = r.err; return; }
@@ -1431,9 +1479,39 @@
       toast(r.pendente ? `${brl(x)} reservados para ${nome}.` : `${brl(x)} enviados para ${nome.split(' ')[0]}.`);
     });
   };
+  // resgatar um voucher: digitando o código ou abrindo o link do QR Code
+  const openRedeem = pre => {
+    vSheet(`<p class="sh-kicker">Receber voucher</p><h2 class="sh-title" id="shTitle" tabindex="-1">Resgatar código</h2>
+      <p class="sh-sub">Digite o código que te mandaram (TR-XXXXXX). Se você leu o QR Code com a câmera, ele abre aqui já preenchido.</p>
+      <form id="rdForm" novalidate>
+        <label class="field-use"><span>Código do voucher</span><input id="rdCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TR-XXXXXX" value="${esc(pre || '')}"></label>
+        <p class="sp-err" id="rdErr" aria-live="polite"></p>
+        <div class="res-actions"><button class="btn btn-primary" type="submit">Resgatar</button></div>
+      </form>`);
+    $('rdForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const r = MMW.redeem($('rdCode').value, MMW.ME);
+      if (!r.ok) { $('rdErr').textContent = r.err; return; }
+      renderVouchers();
+      if (r.proprio) {
+        vSheet(`<span class="sh-ic">${icon('check')}</span><p class="sh-kicker">Envio desfeito</p><h2 class="sh-title" id="shTitle" tabindex="-1">${brl(r.valor)} de volta</h2><p class="sh-sub">Este código era seu. O valor voltou para o voucher de onde saiu.</p><div class="res-actions"><button class="btn btn-primary" data-act="close">Ok</button></div>`);
+        toast('Envio desfeito.'); return;
+      }
+      vSheet(`<span class="sh-ic">${icon('check')}</span><p class="sh-kicker">Resgatado</p><h2 class="sh-title" id="shTitle" tabindex="-1">${brl(r.v.saldo)} na sua carteira</h2>
+        <p class="sh-sub">${r.de ? 'Enviado por ' + esc(r.de) + '. ' : ''}O voucher já está na sua carteira e vale nas lojas abaixo.</p>
+        <div class="sh-box"><div class="receipt-line"><span>Onde vale</span><b>${esc(MMW.lojasTxt(r.v))}</b></div><div class="receipt-line"><span>Vale até</span><b>${MMW.fmt(r.v.validade)}</b></div><div class="receipt-line"><span>Número de série</span><b>${r.v.serial}</b></div></div>
+        <div class="res-actions"><button class="btn btn-primary" data-act="close">Ok</button></div>`);
+      toast(`${brl(r.v.saldo)} resgatados.`);
+    });
+    if (pre) setTimeout(() => { const f = $('rdCode'); if (f) f.focus(); }, 60);
+  };
+  { const rg = new URLSearchParams(location.search).get('resgatar'); if (rg) setTimeout(() => openRedeem(rg.toUpperCase()), 400); }
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-vch]'); if (a) { openVoucher(a.dataset.vch); return; }
     const t = e.target.closest('[data-vtr]'); if (t) { openTransfer(t.dataset.vtr); return; }
+    const gf = e.target.closest('[data-vgift]'); if (gf) { openGift(gf.dataset.vgift); return; }
+    const rd = e.target.closest('[data-vredeem]'); if (rd) { openRedeem(); return; }
+    const gc = e.target.closest('[data-gift]'); if (gc) { giftAct(gc.dataset.gift, gc.dataset.code); return; }
     const u = e.target.closest('[data-vundo]'); if (u) { const r = MMW.cancelPending(MMW.ME, u.dataset.vundo); renderVouchers(); toast(r.ok ? `Envio desfeito. ${brl(r.valor)} voltaram para o seu voucher.` : r.err); return; }
     if (e.target.closest('[data-src-go]')) { useSrc = 'vch'; useValue = null; openUse(); }
   });

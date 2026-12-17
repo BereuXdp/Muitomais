@@ -49,6 +49,7 @@
   var status = function (v) {
     if (v.saldo <= 0.004) return 'Usado';
     if (daysUntil(v.validade) < 0) return 'Vencido';
+    if (v.pendCode) return 'Aguardando resgate';   // enviado por QR/código, ainda ninguém resgatou
     if (v.pendEmail) return 'Aguardando cadastro';   // enviado para um e-mail que ainda não tem conta
     return 'Ativo';
   };
@@ -115,18 +116,56 @@
     var t = transfers(); t.unshift({ at: Date.now(), de: from, para: dest ? dest.id : pend, valor: valor, origem: v.serial, destino: nv.serial, pendente: !!pend }); wr(K.t, t.slice(0, 300));
     return { ok: true, novo: nv, pendente: !!pend, para: dest ? dest.n : pend };
   }
-  var pendingBy = function (from) { return all().filter(function (x) { return x.pendEmail && x.deId === from && status(x) === 'Aguardando cadastro'; }); };
+  var pendingBy = function (from) { return all().filter(function (x) { return (x.pendEmail || x.pendCode) && x.deId === from && (status(x) === 'Aguardando cadastro' || status(x) === 'Aguardando resgate'); }); };
   // quem mandou pode desfazer enquanto a pessoa não criou a conta: o valor volta para o voucher de origem
   function cancelPending(from, ser) {
-    var l = all(), p = l.filter(function (x) { return x.serial === ser && x.pendEmail && x.deId === from; })[0];
+    var l = all(), p = l.filter(function (x) { return x.serial === ser && (x.pendEmail || x.pendCode) && x.deId === from; })[0];
     if (!p) return { ok: false, err: 'Este envio já foi recebido ou não existe.' };
     var src = l.filter(function (x) { return x.serial === p.deSerial; })[0];
     if (src) src.saldo = r2(src.saldo + p.saldo);
     save(l.filter(function (x) { return x.serial !== ser; }));
-    var t = transfers(); t.unshift({ at: Date.now(), de: from, para: p.pendEmail, valor: p.saldo, origem: p.deSerial, destino: ser, cancelado: true }); wr(K.t, t.slice(0, 300));
+    var t = transfers(); t.unshift({ at: Date.now(), de: from, para: p.pendEmail || null, codigo: p.pendCode || null, valor: p.saldo, origem: p.deSerial, destino: ser, cancelado: true }); wr(K.t, t.slice(0, 300));
     return { ok: true, valor: p.saldo };
   }
   // quando alguém cria conta com um e-mail que tem voucher reservado, tudo cai na conta dele
+
+  // transferência por QR Code / código: o valor sai do voucher e fica reservado num código; quem resgatar primeiro recebe
+  function codeGen(l) {
+    var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', c;
+    do { c = 'TR-' + Array.apply(null, Array(6)).map(function () { return A[Math.floor(Math.random() * A.length)]; }).join(''); }
+    while (l.some(function (x) { return x.pendCode === c; }));
+    return c;
+  }
+  function gift(from, valor, ser) {
+    var l = all(), v = l.filter(function (x) { return x.serial === ser && x.owner === from; })[0];
+    valor = r2(valor);
+    if (!v) return { ok: false, err: 'Voucher não encontrado.' };
+    if (status(v) !== 'Ativo') return { ok: false, err: status(v) === 'Vencido' ? 'Voucher vencido não pode ser transferido.' : 'Este voucher já foi usado.' };
+    if (!(valor > 0)) return { ok: false, err: 'Digite o valor.' };
+    if (valor > v.saldo + 0.004) return { ok: false, err: 'Você tem só ' + money(v.saldo) + ' neste voucher.' };
+    v.saldo = r2(v.saldo - valor); save(l);
+    var nv = create({ owner: null, valor: valor, validade: v.validade, lojas: v.lojas, origem: 'transferencia', de: userName(from) });
+    var code = codeGen(all()), l2 = all();
+    l2.forEach(function (x) { if (x.serial === nv.serial) { x.deSerial = v.serial; x.deId = from; x.pendCode = code; } }); save(l2);
+    return { ok: true, novo: nv, code: code };
+  }
+  function normCode(c) {
+    c = String(c || '').toUpperCase(); var m = c.match(/TR-?([A-Z0-9]{6})/); return m ? 'TR-' + m[1] : (/^[A-Z0-9]{6}$/.test(c.trim()) ? 'TR-' + c.trim() : '');
+  }
+  function redeem(code, id) {
+    var c = normCode(code); if (!c) return { ok: false, err: 'Código inválido. Ele tem o formato TR-XXXXXX.' };
+    var l = all(), p = l.filter(function (x) { return x.pendCode === c; })[0];
+    if (!p) return { ok: false, err: 'Código não encontrado ou já resgatado.' };
+    if (status(Object.assign({}, p, { pendCode: null })) === 'Vencido') return { ok: false, err: 'Este voucher venceu em ' + fmt(p.validade) + '.' };
+    var proprio = p.deId === id;
+    if (proprio) {   // quem enviou resgatando o próprio código = desfazer o envio
+      var r = cancelPending(id, p.serial); return r.ok ? { ok: true, proprio: true, valor: r.valor } : r;
+    }
+    var t = transfers(); t.unshift({ at: Date.now(), de: p.deId, para: id, valor: p.saldo, origem: p.deSerial, destino: p.serial, codigo: c });
+    wr(K.t, t.slice(0, 300));
+    l.forEach(function (x) { if (x.serial === p.serial) { x.owner = id; delete x.pendCode; delete x.deId; } }); save(l);
+    return { ok: true, v: p, de: p.de };
+  }
   function claimFor(email, id) {
     email = String(email || '').trim().toLowerCase(); var l = all(), n = 0;
     l.forEach(function (x) { if (x.pendEmail === email) { x.owner = id; delete x.pendEmail; delete x.deId; n++; } });
@@ -150,6 +189,7 @@
     var st = status(v);
     if (st === 'Vencido') return { ok: false, err: 'Voucher vencido desde ' + fmt(v.validade) + '. Não pode ser usado.' };
     if (st === 'Usado') return { ok: false, err: 'Este voucher já foi usado.' };
+    if (st === 'Aguardando resgate') return { ok: false, err: 'Este voucher ainda não foi resgatado (o código de transferência não foi usado).' };
     if (st === 'Aguardando cadastro') return { ok: false, err: 'Este voucher ainda não foi recebido (a pessoa não criou a conta).' };
     if (!valeEm(v, unit)) return { ok: false, err: 'Este voucher não vale nesta loja (vale em: ' + lojasTxt(v) + ').' };
     if (valor > v.saldo + 0.004) return { ok: false, err: 'Saldo do voucher: ' + money(v.saldo) + '.' };
@@ -175,7 +215,7 @@
 
   window.MMW = {
     USERS: USERS, byEmail: byEmail, userEmail: userEmail, STORES: STORES, ME: ME, userName: userName, storeName: storeName,
-    all: all, mine: mine, status: status, create: create, balance: balance, transfer: transfer, check: check, spend: spend,
+    all: all, mine: mine, status: status, create: create, balance: balance, transfer: transfer, gift: gift, redeem: redeem, check: check, spend: spend,
     pendingBy: pendingBy, cancelPending: cancelPending, claimFor: claimFor, register: register, recs: recs, addRecorrencia: addRecorrencia, stopRecorrencia: stopRecorrencia, runDue: runDue, scheduled: scheduled, transfers: transfers,
     lojasTxt: lojasTxt, valeEm: valeEm, fmt: fmt, daysUntil: daysUntil, iso: iso, addMonths: addMonths, parse: parse
   };
