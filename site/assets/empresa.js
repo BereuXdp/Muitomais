@@ -35,15 +35,15 @@
   const unitName = id => (UNITS.find(u => u.id === id) || {}).n || '—';
 
   const TX = [
-    { dt: '16/10/2026, 20:14', c: 'Bruno Martins', u: 'u1', desc: 'Cashback', nf: '25891', v: 17.54, st: 'Confirmado' },
-    { dt: '15/10/2026, 13:02', c: 'Juliana Alves', u: 'u1', desc: 'Cashback', nf: '25877', v: 32.41, st: 'Pendente' },
-    { dt: '14/10/2026, 21:40', c: 'Rafael Souza', u: 'u2', desc: 'Resgate de cashback', nf: '10988', v: -22.00, st: 'Confirmado' },
+    { dt: '16/10/2026, 20:14', c: 'Bruno Martins', u: 'u1', desc: 'Cashback', mesa: '12', nf: '25891', v: 17.54, st: 'Confirmado' },
+    { dt: '15/10/2026, 13:02', c: 'Juliana Alves', u: 'u1', desc: 'Cashback', mesa: '4', nf: '25877', v: 32.41, st: 'Pendente' },
+    { dt: '14/10/2026, 21:40', c: 'Rafael Souza', u: 'u2', desc: 'Resgate de cashback', mesa: '5', nf: '10988', v: -22.00, st: 'Confirmado' },
     { dt: '14/10/2026, 21:38', c: 'Rafael Souza', u: 'u2', desc: 'Cashback', nf: '10988', v: 9.85, st: 'Confirmado' },
     { dt: '13/10/2026, 19:22', c: 'Fernanda Lima', u: 'u1', desc: 'Recompensa de missão', nf: null, v: 5.00, st: 'Confirmado' },
-    { dt: '12/10/2026, 12:51', c: 'Pedro Henrique', u: 'u3', desc: 'Cashback', nf: '31204', v: 14.23, st: 'Confirmado' },
-    { dt: '11/10/2026, 20:05', c: 'Larissa Melo', u: 'u3', desc: 'Cashback dividido na mesa', nf: '31188', v: 13.00, st: 'Confirmado' },
-    { dt: '09/09/2026, 19:42', c: 'Mariana Costa', u: 'u2', desc: 'Cashback', nf: '10949', v: 16.07, st: 'Confirmado' },
-    { dt: '09/09/2026, 16:16', c: 'Mariana Costa', u: 'u1', desc: 'Cashback', nf: '25576', v: 10.19, st: 'Confirmado' }
+    { dt: '12/10/2026, 12:51', c: 'Pedro Henrique', u: 'u3', desc: 'Cashback', mesa: '8', nf: '31204', v: 14.23, st: 'Confirmado' },
+    { dt: '11/10/2026, 20:05', c: 'Larissa Melo', u: 'u3', desc: 'Cashback dividido na mesa', mesa: '9', nf: '31188', v: 13.00, st: 'Confirmado' },
+    { dt: '09/09/2026, 19:42', c: 'Mariana Costa', u: 'u2', desc: 'Cashback', mesa: '2', nf: '10949', v: 16.07, st: 'Confirmado' },
+    { dt: '09/09/2026, 16:16', c: 'Mariana Costa', u: 'u1', desc: 'Cashback', mesa: '6', nf: '25576', v: 10.19, st: 'Confirmado' }
   ];
   const VOUCHERS = [
     { code: 'VCH-7F3K', c: 'Rafael Souza', v: 22.00, u: 'u2', st: 'Usado', dt: '14/10/2026, 21:40' },
@@ -98,9 +98,9 @@
   const GARCOM = qsPerfil === 'garcom';
   const CAIXA = qsPerfil === 'caixa';
   // telas que o garçom pode abrir (só consulta, além do caixa)
-  const GARCOM_ROUTES = ['caixa'];   // garçom só usa o leitor de QR Code
+  const GARCOM_ROUTES = ['caixa', 'voucher', 'conta'];   // garçom só usa o leitor de QR Code
   // o caixa aprova o uso de cashback que os garçons enviam, e também pode ler o QR direto
-  const CAIXA_ROUTES = ['baixas', 'caixa', 'clientes', 'cliente', 'transacoes', 'vouchers'];
+  const CAIXA_ROUTES = ['baixas', 'relatorio', 'voucher', 'conta', 'caixa', 'clientes', 'cliente', 'transacoes', 'vouchers'];
   // quem entrou: o login manda o email (?u=); sem ele, usa a primeira conta do papel
   const qsU = (new URLSearchParams(location.search).get('u') || '').toLowerCase();
   const role = GARCOM ? 'Garçom' : CAIXA ? 'Caixa' : null;
@@ -416,17 +416,125 @@
   };
   V.cliente.bind = () => document.querySelectorAll('[data-ctab]').forEach(b => b.addEventListener('click', () => { CTAB = b.dataset.ctab; render(); }));
 
-  // --- Transações ---
-  V.transacoes = () => head('Transações', 'Livro-razão da empresa. CPF e chave completa da NFC-e não aparecem aqui.') + `
-    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Cliente</th><th>Descrição</th><th class="num">Valor</th><th>Status</th></tr></thead><tbody>
-    ${TX.map(t => `<tr><td>${t.dt}</td><td><b>${esc(t.c)}</b><small>${unitName(t.u)}</small></td><td>${t.desc}${t.nf ? `<small>NFC-e ${t.nf}</small>` : ''}</td><td class="num ${t.v < 0 ? 'val-neg' : 'val-pos'}">${t.v < 0 ? '' : '+ '}${brl(t.v)}</td><td>${pill(t.st, t.st === 'Confirmado' ? 'ok' : 'warn')}</td></tr>`).join('')}
-    </tbody></table></div></div>`;
+  // --- Uso de cashback/voucher: base do relatório e da coluna Mesa em Transações ---
+  const tsOf = s => { const m = String(s).match(/(\d{2})\/(\d{2})\/(\d{4}),?\s*(\d{2}):(\d{2})/); return m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]).getTime() : 0; };
+  const r2 = n => Math.round(n * 100) / 100;
+  // exemplos anteriores (demonstração) + as baixas feitas de verdade neste navegador
+  const SEED_USO = [
+    { at: tsOf('16/10/2026, 20:14'), cliente: 'Bruno Martins', mesa: '12', unidade: 'u1', compra: 175.40, cb: 0, vch: 0, gerado: 17.54 },
+    { at: tsOf('14/10/2026, 21:40'), cliente: 'Rafael Souza', mesa: '5', unidade: 'u2', compra: 98.50, cb: 22.00, vch: 0, gerado: 9.85 },
+    { at: tsOf('13/10/2026, 19:22'), cliente: 'Fernanda Lima', mesa: '7', unidade: 'u1', compra: 133.70, cb: 12.50, vch: 0, gerado: 13.37 },
+    { at: tsOf('12/10/2026, 12:51'), cliente: 'Pedro Henrique', mesa: '8', unidade: 'u3', compra: 142.30, cb: 0, vch: 50.00, gerado: 14.23 },
+    { at: tsOf('11/10/2026, 20:05'), cliente: 'Larissa Melo', mesa: '9', unidade: 'u3', compra: 130.00, cb: 0, vch: 0, gerado: 13.00 },
+    { at: tsOf('10/10/2026, 20:11'), cliente: 'Bruno Martins', mesa: '3', unidade: 'u1', compra: 140.00, cb: 35.00, vch: 0, gerado: 14.00 }
+  ];
+  const usoRows = () => {
+    const live = fila.all().filter(r => r.st === 'aprovado').map(r => ({
+      at: r.decidedAt || r.at, cliente: r.cliente, mesa: r.mesa || '', unidade: r.unidade, compra: r.compra || 0,
+      cb: r.fonte === 'voucher' ? 0 : r.aprovado, vch: r.fonte === 'voucher' ? r.aprovado : 0, gerado: r.compra ? r2(r.compra * PROGRAM.pct / 100) : 0, live: true
+    }));
+    return live.concat(SEED_USO).sort((a, z) => z.at - a.at);
+  };
 
-  // --- Vouchers ---
-  V.vouchers = () => head('Vouchers', 'Leitura no caixa.', `<a class="btn btn-primary" href="#caixa">${icon('scan')}Validar voucher</a>`) + `
-    <div class="card">${VOUCHERS.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Código</th><th>Cliente</th><th>Unidade</th><th class="num">Valor</th><th>Status</th><th>Data</th></tr></thead><tbody>
-    ${VOUCHERS.map(v => `<tr><td><b>${v.code}</b></td><td>${esc(v.c)}</td><td>${unitName(v.u)}</td><td class="num">${brl(v.v)}</td><td>${pill(v.st, v.st === 'Usado' ? 'ok' : v.st === 'Reservado' ? 'info' : '')}</td><td>${v.dt}</td></tr>`).join('')}
-    </tbody></table></div>` : '<p class="empty">Nenhum voucher ainda.</p>'}</div>`;
+  // --- Transações (com a coluna Mesa) ---
+  V.transacoes = () => {
+    const live = fila.all().filter(r => r.st === 'aprovado').map(r => ({ ts: r.decidedAt || r.at, dt: new Date(r.decidedAt || r.at).toLocaleString('pt-BR').slice(0, 17), c: r.cliente, u: r.unidade, desc: r.fonte === 'voucher' ? 'Voucher usado na mesa' : 'Cashback usado na mesa', nf: null, v: -r.aprovado, st: 'Confirmado', mesa: r.mesa }));
+    const rows = live.concat(TX.map(t => ({ ...t, ts: tsOf(t.dt) }))).sort((a, z) => z.ts - a.ts);
+    return head('Transações', 'Livro-razão da empresa. CPF e chave completa da NFC-e não aparecem aqui.', `<a class="btn btn-ghost" href="#relatorio">${icon('file')}Relatório do caixa</a>`) + `
+    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Cliente</th><th>Mesa</th><th>Descrição</th><th class="num">Valor</th><th>Status</th></tr></thead><tbody>
+    ${rows.map(t => `<tr><td>${t.dt}</td><td><b>${esc(t.c)}</b><small>${unitName(t.u)}</small></td><td>${t.mesa ? 'Mesa ' + esc(t.mesa) : '—'}</td><td>${t.desc}${t.nf ? `<small>NFC-e ${t.nf}</small>` : ''}</td><td class="num ${t.v < 0 ? 'val-neg' : 'val-pos'}">${t.v < 0 ? '' : '+ '}${brl(t.v)}</td><td>${pill(t.st, t.st === 'Confirmado' ? 'ok' : 'warn')}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+  };
+
+  // --- Relatório do caixa: filtro por dia, planilha e PDF, para o restaurante justificar o fluxo de caixa ---
+  const dIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const RP = { from: dIso(new Date()), to: dIso(new Date()) };
+  const rpRows = () => {
+    const a = new Date(RP.from + 'T00:00:00').getTime(), z = new Date(RP.to + 'T23:59:59').getTime();
+    return usoRows().filter(r => r.at >= a && r.at <= z);
+  };
+  const rpTotals = rows => rows.reduce((t, r) => ({ compra: t.compra + r.compra, cb: t.cb + r.cb, gerado: t.gerado + r.gerado, vch: t.vch + r.vch }), { compra: 0, cb: 0, gerado: 0, vch: 0 });
+  const rpPeriod = () => RP.from === RP.to ? new Date(RP.from + 'T12:00:00').toLocaleDateString('pt-BR') : new Date(RP.from + 'T12:00:00').toLocaleDateString('pt-BR') + ' a ' + new Date(RP.to + 'T12:00:00').toLocaleDateString('pt-BR');
+  V.relatorio = () => {
+    const rows = rpRows(), t = rpTotals(rows), dash = v => v ? brl(v) : '—';
+    return head('Relatório do caixa', 'Uso de cashback e voucher por mesa. Serve para justificar o fluxo de caixa.', `<button class="btn btn-ghost" data-go="rpCsv">${icon('file')}Baixar planilha</button><button class="btn btn-primary" data-go="rpPdf">${icon('file')}Baixar PDF</button>`) + `
+    <div class="card rp-filter no-print"><label class="field"><span>De</span><input class="ctl" type="date" id="rpFrom" value="${RP.from}"></label><label class="field"><span>Até</span><input class="ctl" type="date" id="rpTo" value="${RP.to}"></label>
+      <div class="rp-quick"><button class="btn btn-ghost btn-sm" data-rp="0">Hoje</button><button class="btn btn-ghost btn-sm" data-rp="7">7 dias</button><button class="btn btn-ghost btn-sm" data-rp="30">30 dias</button><button class="btn btn-ghost btn-sm" data-rp="90">90 dias</button></div></div>
+    <p class="rp-title print-only"><b>${esc(COMPANY.fant)}</b> · Relatório do caixa · ${rpPeriod()}</p>
+    <div class="kpi-row ap-kpis">
+      <div class="kpi"><small>Valor das compras</small><strong>${brl(t.compra)}</strong></div>
+      <div class="kpi"><small>Cashback usado</small><strong>${brl(t.cb)}</strong></div>
+      <div class="kpi"><small>Voucher usado</small><strong>${brl(t.vch)}</strong></div>
+      <div class="kpi"><small>Cashback gerado</small><strong>${brl(t.gerado)}</strong></div>
+    </div>
+    <div class="card" style="margin-top:14px">${rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Cliente</th><th>Mesa</th><th class="num">Compra</th><th class="num">Cashback usado</th><th class="num">Cashback gerado</th><th class="num">Voucher usado</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td>${new Date(r.at).toLocaleString('pt-BR').slice(0, 17)}</td><td><b>${esc(r.cliente)}</b><small>${unitName(r.unidade)}</small></td><td>${r.mesa ? 'Mesa ' + esc(r.mesa) : '—'}</td><td class="num">${dash(r.compra)}</td><td class="num">${dash(r.cb)}</td><td class="num">${dash(r.gerado)}</td><td class="num">${dash(r.vch)}</td></tr>`).join('')}
+      <tr class="rp-tot"><td colspan="3"><b>Total (${rows.length} ${rows.length === 1 ? 'uso' : 'usos'})</b></td><td class="num"><b>${brl(t.compra)}</b></td><td class="num"><b>${brl(t.cb)}</b></td><td class="num"><b>${brl(t.gerado)}</b></td><td class="num"><b>${brl(t.vch)}</b></td></tr>
+      </tbody></table></div><p class="muted" style="margin:12px 4px 2px;font-size:13px">Cashback gerado = valor da compra × ${PROGRAM.pct}% (regra atual do programa). A compra só aparece quando o caixa informa o valor na baixa.</p>` : '<p class="empty">Nenhum uso de cashback ou voucher neste período.</p>'}</div>`;
+  };
+  V.relatorio.bind = () => {
+    const set = (a, z) => { RP.from = a; RP.to = z; if (RP.from > RP.to) RP.to = RP.from; render(true); };
+    $('rpFrom').addEventListener('change', e => e.target.value && set(e.target.value, RP.to));
+    $('rpTo').addEventListener('change', e => e.target.value && set(RP.from, e.target.value));
+    document.querySelectorAll('[data-rp]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.rp, z = new Date(), a = new Date(); a.setDate(a.getDate() - n); set(dIso(a), dIso(z)); }));
+  };
+  const rpCsv = () => {
+    const rows = rpRows(), t = rpTotals(rows), n = v => v ? v.toFixed(2).replace('.', ',') : '0,00';
+    const lines = [['Data', 'Hora', 'Cliente', 'Mesa', 'Unidade', 'Valor da compra', 'Cashback usado', 'Cashback gerado', 'Voucher usado']].concat(
+      rows.map(r => { const d = new Date(r.at); return [d.toLocaleDateString('pt-BR'), d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), r.cliente, r.mesa || '', unitName(r.unidade), n(r.compra), n(r.cb), n(r.gerado), n(r.vch)]; }),
+      [['Total', '', '', '', '', n(t.compra), n(t.cb), n(t.gerado), n(t.vch)]]);
+    const csv = '﻿' + lines.map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'relatorio-caixa-' + RP.from + (RP.from === RP.to ? '' : '_a_' + RP.to) + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Planilha baixada.');
+  };
+  const rpPdf = () => {
+    document.body.classList.add('print-report');
+    const old = document.title; document.title = 'Relatório do caixa ' + rpPeriod();
+    const done = () => { document.body.classList.remove('print-report'); document.title = old; removeEventListener('afterprint', done); };
+    addEventListener('afterprint', done); setTimeout(() => window.print(), 50);
+    toast('Na janela de impressão, escolha “Salvar como PDF”.');
+  };
+
+  // --- Vouchers (crédito que a empresa dá ao cliente dentro do app) ---
+  const vcSt = v => MMW.status(v), vcPill = s => pill(s, s === 'Ativo' ? 'ok' : s === 'Usado' ? 'info' : s === 'Aguardando cadastro' ? 'warn' : 'err');
+  V.vouchers = () => {
+    MMW.runDue();
+    const L = MMW.all(), ativos = L.filter(v => vcSt(v) === 'Ativo'), rec = MMW.recs().filter(r => r.ativo);
+    return head('Vouchers', 'Crédito que você dá ao cliente dentro do app. Cai direto na conta dele, com número de série único.', GARCOM ? '' : `<a class="btn btn-ghost" href="#caixa">${icon('scan')}Validar no caixa</a><button class="btn btn-primary" data-go="vcNew">${icon('plus')}Criar voucher</button>`) + `
+    <div class="kpi-row ap-kpis">
+      <div class="kpi"><small>Emitidos</small><strong>${L.length}</strong></div>
+      <div class="kpi"><small>Saldo ativo</small><strong>${brl(ativos.reduce((a, v) => a + v.saldo, 0))}</strong></div>
+      <div class="kpi"><small>Envios automáticos</small><strong>${rec.length}</strong></div>
+    </div>
+    ${rec.length ? `<h2 class="ap-sec">Envios automáticos</h2><div class="card">${rec.map(r => `<div class="item"><span class="item-ic">${icon('refresh')}</span><div class="item-body"><b>${brl(r.valor)} para ${esc(MMW.userName(r.owner))}</b><p>Todo dia ${r.dia} · validade de ${r.meses} meses · ${r.lojas.includes('todas') ? 'todas as lojas' : r.lojas.map(MMW.storeName).join(', ')} · próximo envio em ${MMW.fmt(r.proxima)}</p></div>${CAIXA || GARCOM ? '' : `<button class="btn btn-ghost btn-sm" data-go="vcStop" data-id="${r.id}">Parar</button>`}</div>`).join('')}</div>` : ''}
+    <h2 class="ap-sec">Vouchers emitidos</h2>
+    <div class="card">${L.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Série</th><th>Quem recebeu</th><th>Lojas</th><th class="num">Valor</th><th class="num">Saldo</th><th>Validade</th><th>Status</th></tr></thead><tbody>
+    ${L.map(v => `<tr><td><b>${v.serial}</b><small>${v.origem === 'transferencia' ? 'Transferido por ' + esc(v.de || '') : v.origem === 'recorrencia' ? 'Envio automático' : 'Criado pela empresa'}</small></td><td><b style="font-weight:600">${v.owner ? esc(MMW.userName(v.owner)) : 'Ainda sem conta'}</b><small>${esc(v.owner ? MMW.userEmail(v.owner) : v.pendEmail)}</small></td><td>${esc(MMW.lojasTxt(v))}</td><td class="num">${brl(v.valor)}</td><td class="num">${brl(v.saldo)}</td><td>${MMW.fmt(v.validade)}</td><td>${vcPill(vcSt(v))}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="empty">Nenhum voucher ainda. Toque em Criar voucher.</p>'}</div>
+    <h2 class="ap-sec">Leituras de cashback no caixa</h2>
+    <div class="card">${VOUCHERS.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Código</th><th>Cliente</th><th>Unidade</th><th class="num">Valor</th><th>Status</th><th>Data</th></tr></thead><tbody>${VOUCHERS.map(v => `<tr><td><b>${v.code}</b></td><td>${esc(v.c)}</td><td>${unitName(v.u)}</td><td class="num">${brl(v.v)}</td><td>${pill(v.st, v.st === 'Usado' ? 'ok' : v.st === 'Reservado' ? 'info' : '')}</td><td>${v.dt}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nenhuma leitura ainda.</p>'}</div>`;
+  };
+  // janela "Criar voucher": dono (entre quem tem cadastro), valor, validade (padrão 3 meses), lojas e recorrência
+  const vcNewSheet = () => {
+    const val = MMW.iso(MMW.addMonths(new Date(), 3));
+    openSheet('ok', sheetHead('ok', 'ticket', 'Novo voucher', 'Dar crédito a um cliente', 'O valor cai direto na conta dele, sem código solto.') + `
+      <label class="field"><span>E-mail de quem recebe (só quem tem cadastro)</span><input class="ctl" id="vcOwner" type="email" list="vcUsers" autocomplete="off" inputmode="email" placeholder="nome@email.com"><small id="vcWho">O voucher cai direto na conta ligada a este e-mail.</small></label>
+      <datalist id="vcUsers">${MMW.USERS.map(u => `<option value="${esc(u.email)}">${esc(u.n)}</option>`).join('')}</datalist>
+      <div class="grid-2" style="gap:12px"><label class="field"><span>Valor</span><input class="ctl" id="vcVal" inputmode="decimal" autocomplete="off" placeholder="R$ 0,00"></label>
+      <label class="field"><span>Vale até</span><input class="ctl" id="vcDate" type="date" value="${val}"><small>Padrão: 3 meses.</small></label></div>
+      <div class="field"><span>Onde vale</span>
+        <label class="ap-mot"><input type="radio" name="vcLoja" value="todas" checked><span>Todas as lojas</span></label>
+        <label class="ap-mot"><input type="radio" name="vcLoja" value="algumas"><span>Só algumas lojas</span></label>
+        <div id="vcLojas" hidden style="display:grid;gap:6px;margin:6px 0 0 6px">${MMW.STORES.map(s => `<label class="ap-mot"><input type="checkbox" name="vcLojaId" value="${s.id}"><span>${s.n}</span></label>`).join('')}</div></div>
+      <label class="ap-mot"><input type="checkbox" id="vcRec"><span>Repetir todo mês (o sistema gera sozinho)</span></label>
+      <label class="field" id="vcDiaW" hidden><span>Enviar todo dia</span><input class="ctl" id="vcDia" type="number" min="1" max="28" value="28"><small>De 1 a 28, para valer em todos os meses.</small></label>
+      <div class="sh-actions"><button class="btn btn-primary" data-go="vcCreate">Criar voucher</button><button class="btn btn-ghost" data-go="close">Cancelar</button></div>`);
+    $('vcLojas').hidden = true;
+    $('shBody').querySelectorAll('[name="vcLoja"]').forEach(r => r.addEventListener('change', () => { $('vcLojas').hidden = (document.querySelector('[name="vcLoja"]:checked') || {}).value !== 'algumas'; }));
+    $('vcRec').addEventListener('change', e => { $('vcDiaW').hidden = !e.target.checked; });
+    $('vcOwner').addEventListener('input', e => { const u = MMW.byEmail(e.target.value); e.target.classList.remove('err'); $('vcWho').textContent = u ? 'Vai para ' + u.n + '.' : e.target.value.includes('@') ? 'Ainda sem cadastro com este e-mail.' : 'O voucher cai direto na conta ligada a este e-mail.'; });
+  };
 
   // --- Cupons fiscais ---
   V.cupons = () => head('Cupons fiscais', 'Documentos identificados e o estado da validação.') + `
@@ -760,49 +868,207 @@
   };
 
   // --- Validar no caixa ---
-  V.caixa = () => `<div class="caixa-wrap"><div class="caixa-hero">${pill(GARCOM ? 'Garçom' : 'Caixa', 'dark')}<h1 style="font-size:clamp(28px,4vw,38px);font-weight:800;letter-spacing:-.04em;color:var(--ink-deep)">${GARCOM ? 'Usar cashback na mesa' : 'Validar cashback'}</h1>
-      <p class="muted">${GARCOM ? 'Digite o número da mesa, leia o QR do cliente e dê a baixa no voucher.' : 'Leia o QR do cliente e dê a baixa no voucher.'}</p></div>
+  V.caixa = () => `<div class="caixa-wrap"><div class="caixa-hero">${pill(GARCOM ? 'Garçom' : 'Caixa', 'dark')}<h1 style="font-size:clamp(28px,4vw,38px);font-weight:800;letter-spacing:-.04em;color:var(--ink-deep)">${GARCOM ? 'Usar cashback ou voucher na mesa' : 'Validar cashback ou voucher'}</h1>
+      <p class="muted">Informe a mesa, leia o QR do cliente e dê a baixa. Todo uso fica ligado a uma mesa.</p></div>
     <div class="card stack">
       ${GARCOM
         // garçom: número da mesa + leitor. A unidade vem do cadastro dele (TODO: vir da autenticação).
-        ? `<input type="hidden" id="cxUnit" value="u1"><input type="hidden" id="cxCode"><button id="cxGo" hidden></button>
-           <label class="field gm-mesa"><span>1. Número da mesa</span><input class="ctl" id="cxMesa" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Ex.: 12"></label>
-           <p class="gm-step">2. Leia o QR Code no celular do cliente</p>`
+        ? '<input type="hidden" id="cxUnit" value="u1"><input type="hidden" id="cxCode"><button id="cxGo" hidden></button>'
         : sel('cxUnit', 'Unidade deste caixa', UNITS.filter(u => u.on).map(u => [u.id, u.n]), 'u1')}
+      <label class="field gm-mesa"><span>1. Número da mesa</span><input class="ctl" id="cxMesa" inputmode="text" maxlength="8" autocomplete="off" placeholder="Ex.: 12"></label>
+      <div id="mpanel"></div>
+      <p class="gm-step">2. Leia o QR Code no celular do cliente</p>
       <div class="scan-box" id="cxScan"><span class="frame"></span><span class="line"></span><p id="cxHint">Toque em “Ler QR Code” e aponte para o celular do cliente</p></div>
       <button class="btn btn-primary" id="cxRead" style="height:${GARCOM ? 60 : 52}px">${icon('scan')}Ler QR Code</button>
-      ${GARCOM ? '' : `<label class="field"><span>Conteúdo do QR do voucher</span><textarea class="ctl" id="cxCode" placeholder="Ou cole aqui o conteúdo lido pelo leitor do caixa"></textarea></label>
+      ${GARCOM ? '' : `<label class="field"><span>Conteúdo do QR (voucher ou cashback)</span><textarea class="ctl" id="cxCode" placeholder="Ou cole aqui o conteúdo lido pelo leitor do caixa"></textarea></label>
       <button class="btn btn-ghost" id="cxGo" style="height:52px">Ler voucher</button>`}
     </div></div>`;
   V.caixa.bind = () => {
-    if (GARCOM) $('cxMesa').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); e.target.classList.remove('err'); });
+    mesaPanelBind();
+    $('cxMesa').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9ÀÁÂÃÇÉÊÍÓÔÕÚ ]/g, ''); e.target.classList.remove('err'); });
+    const needMesa = () => { if ($('cxMesa').value.trim()) return false; $('cxMesa').classList.add('err'); $('cxMesa').focus(); toast('Digite o número da mesa antes de ler o QR.'); return true; };
     $('cxRead').addEventListener('click', () => {
-      if (GARCOM && !$('cxMesa').value.trim()) { $('cxMesa').classList.add('err'); $('cxMesa').focus(); toast('Digite o número da mesa antes de ler o QR.'); return; }
+      if (needMesa()) return;
       $('cxHint').textContent = 'Lendo QR Code…';
       setTimeout(() => { $('cxCode').value = demoVoucher().payload; $('cxHint').textContent = 'QR Code lido'; $('cxGo').click(); }, 1200);
     });
     $('cxGo').addEventListener('click', () => {
       const raw = $('cxCode').value.trim(), m = raw.match(/VCH-[A-Z0-9]{4}/);
-      if (!m) {
-        openSheet('err', sheetHead('err', 'x', 'Erro', 'Voucher não encontrado', 'O conteúdo lido não é um voucher do Muito Mais.') + `<div class="sh-actions"><button class="btn btn-err" data-go="close">Tentar de novo</button></div>`); return;
-      }
+      if (needMesa()) return;
+      const fail = (t, s) => openSheet('err', sheetHead('err', 'x', 'Não deu para dar baixa', t, s) + `<div class="sh-actions"><button class="btn btn-err" data-go="close">Entendi</button></div>`);
+      if (!m) return fail('Voucher não encontrado', 'O conteúdo lido não é um voucher do Muito Mais.');
       const used = VOUCHERS.find(v => v.code === m[0]);
       if (used) { openSheet('warn', sheetHead('warn', 'alert', 'Aviso', 'Voucher já ' + used.st.toLowerCase(), `${used.code} · ${esc(used.c)} · ${brl(used.v)}`) + `<div class="sh-actions"><button class="btn btn-warn" data-go="close">Entendi</button></div>`); return; }
-      // QR do cliente: MMV1:VCH-XXXX:cliente:valor — o valor vem no fim
-      const qv = parseFloat((raw.match(/:(\d+(?:\.\d{1,2})?)\s*$/) || [])[1]);
-      const mesa = GARCOM ? $('cxMesa').value.trim() : '';   // o garçom digita a mesa antes de ler
+      // QR do cliente: MMV1:VCH-XXXX:cliente:valor[:vs=SERIE:un=LOJA] — com "vs" o pagamento é com voucher da carteira
+      const parts = raw.split(':'), qv = parseFloat(parts[3]), vsM = raw.match(/:vs=(MM-[A-Z0-9]{8})/), unit = $('cxUnit').value;
+      const mesa = $('cxMesa').value.trim();
       const dv = demoVoucher(), nome = dv.payload && dv.payload.includes(m[0]) ? dv.nome : CLIENTS[0].n;
-      const c = { n: nome }, val = qv > 0 ? qv : 37.40, buy = 180;
-      const baixaBtn = `<button class="btn btn-primary" data-go="baixa" data-code="${m[0]}" data-v="${Math.min(val, PROGRAM.maxRedeem)}" data-n="${esc(c.n)}" data-mesa="${esc(mesa)}">${icon('check')}Dar baixa de ${brl(Math.min(val, PROGRAM.maxRedeem))}</button><button class="btn btn-ghost" data-go="close">Cancelar</button>`;
-      openSheet('ok', sheetHead('ok', 'check', 'Voucher válido', esc(c.n), `${m[0]}${GARCOM ? '' : ' · ' + unitName($('cxUnit').value)}`) + `
-        <div class="sh-box">${GARCOM ? `<div class="line"><span>Mesa</span><b class="ap-mesa">${esc(mesa)}</b></div>` : ''}<div class="line"><span>Valor que o cliente quer usar</span><b>${brl(val)}</b></div><div class="line"><span>Limite de gasto por compra</span><b>${brl(PROGRAM.maxRedeem)}</b></div></div>
-        ${val > PROGRAM.maxRedeem ? `<p class="sh-note">${icon('alert')}<span>O cliente pediu mais que o limite. Só ${brl(PROGRAM.maxRedeem)} será usado.</span></p>` : ''}
+      const val = qv > 0 ? qv : 37.40;
+      const compra = compraField(mesa);
+      if (vsM) return fail('Este QR é de um voucher', 'Voucher é validado em outra tela. Abra “Validar voucher” no menu.');
+      const ap = mesaAPagar(mesa);
+      if (ap === 0) return fail('A conta desta mesa já está coberta', 'Não falta nada para pagar, então não dá para usar mais cashback.');
+      // o restaurante aceita até PROGRAM.maxRedeem de cashback por conta (soma de todos da mesa)
+      const usado = cbUsadoMesa(mesa), resta = Math.max(0, r2(PROGRAM.maxRedeem - usado)), pode = r2(Math.min(resta, ap));
+      if (resta === 0) return fail('Limite de cashback da mesa atingido', `O restaurante aceita até ${brl(PROGRAM.maxRedeem)} de cashback por conta e a mesa ${esc(mesa)} já usou ${brl(usado)}.`);
+      // acima do que o restaurante aceita (limite por conta ou o que falta pagar): não aceita, o cliente gera outro QR com o valor certo
+      if (val > pode + 0.004) return fail('Valor acima do que o restaurante aceita', `O cliente pediu ${brl(val)}, mas o máximo agora é ${brl(pode)} (${pode < resta ? 'é o que falta pagar na mesa' : 'limite de cashback por conta'}). Peça para ele gerar outro QR com até ${brl(pode)}.`);
+      const uso = r2(val);
+      openSheet('ok', sheetHead('ok', 'check', 'Cashback válido', esc(nome), `${m[0]} · ${unitName(unit)}`) + `
+        <div class="sh-box"><div class="line"><span>Mesa</span><b class="ap-mesa">${esc(mesa)}</b></div><div class="line"><span>Valor que o cliente quer usar</span><b>${brl(val)}</b></div><div class="line"><span>Cashback que o restaurante aceita por conta</span><b>${brl(PROGRAM.maxRedeem)}</b></div>${usado ? `<div class="line"><span>Já usado nesta mesa</span><b>${brl(usado)}</b></div>` : ''}<div class="line"><span>Ainda pode usar nesta conta</span><b>${brl(pode)}</b></div>${mesaLines(mesa, uso)}</div>
+        ${compra}
         <p class="sh-note">${icon('info')}<span>A baixa é feita na hora e o valor sai do saldo do cliente.</span></p>
-        <div class="sh-actions">${baixaBtn}</div>`);
+        <div class="sh-actions"><button class="btn btn-primary" data-go="baixa" data-fonte="cashback" data-code="${m[0]}" data-v="${uso}" data-n="${esc(nome)}" data-mesa="${esc(mesa)}">${icon('check')}Dar baixa de ${brl(uso)}</button><button class="btn btn-ghost" data-go="close">Cancelar</button></div>`);
     });
   };
 
+  // --- Validar voucher (tela própria: não se mistura com a leitura de cashback) ---
+  // Aqui o voucher é conferido pelo QR do app ou pelo número de série, e o sistema checa validade, loja e saldo.
+  V.voucher = () => `<div class="caixa-wrap"><div class="caixa-hero">${pill(GARCOM ? 'Garçom' : 'Caixa', 'dark')}<h1 style="font-size:clamp(28px,4vw,38px);font-weight:800;letter-spacing:-.04em;color:var(--ink-deep)">Validar voucher</h1>
+      <p class="muted">Crédito que a empresa deu ao cliente. Leia o QR (ou digite o número de série), confira e dê a baixa. Cashback fica em “Validar cashback”.</p></div>
+    <div class="card stack">
+      ${GARCOM ? '<input type="hidden" id="cxUnit" value="u1">' : sel('cxUnit', 'Unidade deste caixa', UNITS.filter(u => u.on).map(u => [u.id, u.n]), 'u1')}
+      <label class="field gm-mesa"><span>Mesa <em style="font-weight:400;color:var(--ink-3)">(opcional, para aparecer na conta da mesa)</em></span><input class="ctl" id="cxMesa" maxlength="8" autocomplete="off" placeholder="Ex.: 12"></label>
+      <div id="mpanel"></div>
+      <p class="gm-step">Leia o QR do voucher no celular do cliente</p>
+      <div class="scan-box" id="cxScan"><span class="frame"></span><span class="line"></span><p id="cxHint">Toque em “Ler QR do voucher” e aponte para o celular do cliente</p></div>
+      <button class="btn btn-primary" id="vcRead" style="height:${GARCOM ? 60 : 52}px">${icon('scan')}Ler QR do voucher</button>
+      <p class="vc-or"><span>ou confira pelo número de série</span></p>
+      <div class="grid-2" style="gap:12px"><label class="field"><span>Número de série</span><input class="ctl" id="vcSerial" autocomplete="off" maxlength="11" placeholder="MM-XXXXXXXX"></label>
+      <label class="field"><span>Valor a usar</span><input class="ctl" id="vcValor" inputmode="decimal" autocomplete="off" placeholder="R$ 0,00"></label></div>
+      <button class="btn btn-ghost" id="vcFind" style="height:52px">Buscar voucher</button>
+    </div></div>`;
+  V.voucher.bind = () => {
+    mesaPanelBind();
+    $('cxMesa').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9ÀÁÂÃÇÉÊÍÓÔÕÚ ]/g, ''); });
+    $('vcSerial').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); e.target.classList.remove('err'); });
+    const fail = (t, s) => openSheet('err', sheetHead('err', 'x', 'Não deu para dar baixa', t, s) + `<div class="sh-actions"><button class="btn btn-err" data-go="close">Entendi</button></div>`);
+    // confere o voucher e abre a janela com os dados e o botão de baixa
+    const show = (serial, val, token, nome) => {
+      const unit = $('cxUnit').value, mesa = ($('cxMesa').value || '').trim(), ck = MMW.check(serial, null, val, unit);
+      if (!ck.ok) return fail('Voucher não pode ser usado', ck.err);
+      const v = ck.v, dono = MMW.userName(v.owner);
+      const ap = mesa ? mesaAPagar(mesa) : Infinity;
+      if (ap === 0) return fail('A conta desta mesa já está coberta', 'Não falta nada para pagar, então não dá para usar o voucher.');
+      const pedido = val; val = r2(Math.min(val, ap));
+      openSheet('ok', sheetHead('ok', 'check', 'Voucher válido', esc(dono), `${v.serial} · ${unitName(unit)}`) + `
+        <div class="sh-box">${mesa ? `<div class="line"><span>Mesa</span><b class="ap-mesa">${esc(mesa)}</b></div>` : ''}<div class="line"><span>Saldo do voucher</span><b>${brl(v.saldo)}</b></div><div class="line"><span>Vale em</span><b>${esc(MMW.lojasTxt(v))}</b></div><div class="line"><span>Vence em</span><b>${MMW.fmt(v.validade)}</b></div><div class="line"><span>Valor a usar</span><b>${brl(val)}</b></div><div class="line"><span>Fica no voucher</span><b>${brl(v.saldo - val)}</b></div>${mesa ? mesaLines(mesa, val) : ''}</div>
+        ${val < pedido ? `<p class="sh-note">${icon('alert')}<span>O cliente pediu ${brl(pedido)}, mas só ${brl(val)} será usado (é o que falta pagar na mesa).</span></p>` : ''}
+        ${compraField(mesa)}
+        <p class="sh-note">${icon('info')}<span>A baixa é feita na hora e o valor sai do saldo do voucher.</span></p>
+        <div class="sh-actions"><button class="btn btn-primary" data-go="baixa" data-fonte="voucher" data-vs="${v.serial}" data-code="${token || v.serial}" data-v="${val}" data-n="${esc(dono)}" data-mesa="${esc(mesa)}">${icon('check')}Dar baixa de ${brl(val)}</button><button class="btn btn-ghost" data-go="close">Cancelar</button></div>`);
+    };
+    $('vcRead').addEventListener('click', () => {
+      $('cxHint').textContent = 'Lendo QR Code…';
+      setTimeout(() => {
+        $('cxHint').textContent = 'QR Code lido';
+        const raw = demoVoucher().payload, sm = raw.match(/:vs=(MM-[A-Z0-9]{8})/), tk = raw.match(/VCH-[A-Z0-9]{4}/);
+        if (!sm) return fail('Este QR não é de voucher', 'É um QR de cashback. Abra “Validar cashback” no menu.');
+        if (tk && VOUCHERS.find(v => v.code === tk[0])) return fail('Este QR já foi usado', 'Peça ao cliente para gerar um novo código no app.');
+        const val = parseFloat(raw.split(':')[3]);
+        show(sm[1], val > 0 ? val : 0, tk ? tk[0] : '');
+      }, 1200);
+    });
+    $('vcFind').addEventListener('click', () => {
+      const s = $('vcSerial').value.trim(), val = parseMoney($('vcValor').value);
+      if (!/^MM-[A-Z0-9]{8}$/.test(s)) { $('vcSerial').classList.add('err'); $('vcSerial').focus(); toast('Digite o número de série completo (MM- e 8 letras ou números).'); return; }
+      if (!(val > 0)) { $('vcValor').classList.add('err'); $('vcValor').focus(); toast('Digite o valor que o cliente quer usar.'); return; }
+      show(s, val, '');
+    });
+  };
+
+  // --- Resumo da mesa dentro dos leitores de QR: consumo, descontos já aplicados e quanto falta pagar ---
+  let mpRefresh = null;
+  // valor da compra para o relatório: se a mesa já tem consumo informado, usa ele e não pergunta de novo
+  const compraField = m => { const c = m ? (consumoAll()[mesaKey(m)] || 0) : 0; return c > 0 ? `<p class="sh-note">${icon('info')}<span>Valor da compra no relatório: <b>${brl(c)}</b> (consumo da mesa).</span></p>` : `<label class="field"><span>Valor da compra (para o relatório)</span><input class="ctl" id="bxCompra" inputmode="decimal" autocomplete="off" placeholder="R$ 0,00"></label>`; };
+  const cbUsadoMesa = m => r2(mesaUsos(m).filter(r => r.fonte !== 'voucher').reduce((a, r) => a + r.aprovado, 0));
+  const mesaDesc = m => mesaUsos(m).reduce((a, r) => a + r.aprovado, 0);
+  const mesaAPagar = m => { const c = consumoAll()[mesaKey(m)] || 0; return c > 0 ? Math.max(0, r2(c - mesaDesc(m))) : Infinity; };
+  const mesaResumo = m => {
+    const usos = mesaUsos(m), cons = consumoAll()[mesaKey(m)] || 0, desc = r2(mesaDesc(m)), pagar = Math.max(0, r2(cons - desc));
+    return `<div class="mp-box"><div class="mp-h"><b>Mesa ${esc(mesaKey(m))}</b>${cons ? pill(pagar === 0 ? 'Conta coberta' : 'A pagar ' + brl(pagar), pagar === 0 ? 'ok' : 'warn') : pill('Informe o consumo', 'info')}</div>
+      <label class="field"><span>Total consumido na mesa</span><input class="ctl" id="mpCons" inputmode="decimal" autocomplete="off" placeholder="R$ 0,00" value="${cons ? String(cons.toFixed(2)).replace('.', ',') : ''}"></label>
+      <div class="sh-box mp-lines"><div class="line"><span>Consumido</span><b>${cons ? brl(cons) : '—'}</b></div>
+        <div class="line"><span>Cashback já usado</span><b>− ${brl(usos.filter(r => r.fonte !== 'voucher').reduce((a, r) => a + r.aprovado, 0))}</b></div>
+        <div class="line"><span>Voucher já usado</span><b>− ${brl(usos.filter(r => r.fonte === 'voucher').reduce((a, r) => a + r.aprovado, 0))}</b></div>
+        <div class="line cm-total"><span>Falta pagar</span><b>${cons ? brl(pagar) : '—'}</b></div></div>
+      <button type="button" class="btn btn-ghost btn-sm" data-fechar="${esc(mesaKey(m))}">Fechar conta da mesa ${esc(mesaKey(m))}</button><small class="muted">Feche quando o cliente pagar, para a próxima pessoa nessa mesa começar do zero.</small></div>`;
+  };
+  // liga o painel ao campo da mesa: aparece e atualiza quando a mesa muda ou depois de cada baixa
+  const mesaPanelBind = () => {
+    const box = $('mpanel'), inp = $('cxMesa'); if (!box || !inp) return;
+    const render = () => {
+      const m = inp.value.trim(); if (!m) { box.innerHTML = ''; return; }
+      box.innerHTML = mesaResumo(m);
+      const c = $('mpCons'); if (!c) return;
+      c.addEventListener('input', () => { const all = consumoAll(), v = parseMoney(c.value); if (v > 0) all[mesaKey(m)] = v; else delete all[mesaKey(m)]; localStorage.setItem(CONSUMO_K, JSON.stringify(all)); const keep = c.value, p = box.querySelector('.mp-h'), l = box.querySelector('.mp-lines'); const t = document.createElement('div'); t.innerHTML = mesaResumo(m); p.innerHTML = t.querySelector('.mp-h').innerHTML; l.innerHTML = t.querySelector('.mp-lines').innerHTML; c.value = keep; });
+    };
+    box.addEventListener('click', e => { const b = e.target.closest('[data-fechar]'); if (!b) return; fecharMesa(b.dataset.fechar); render(); toast('Conta da mesa ' + b.dataset.fechar + ' fechada.'); });
+    inp.addEventListener('input', render); mpRefresh = render; render();
+  };
+  // linhas extras nas janelas de baixa: consumo da mesa e quanto fica a pagar
+  const mesaLines = (m, uso) => { const c = consumoAll()[mesaKey(m)] || 0; if (!m || !(c > 0)) return ''; const ap = mesaAPagar(m); return `<div class="line"><span>Consumo da mesa</span><b>${brl(c)}</b></div><div class="line"><span>Falta pagar agora</span><b>${brl(ap)}</b></div><div class="line"><span>Depois desta baixa</span><b>${brl(Math.max(0, r2(ap - uso)))}</b></div>`; };
+
+  // --- Conta da mesa: quanto foi consumido, quanto saiu em cashback/voucher e quanto falta pagar ---
+  // TODO(API): o consumo vem do PDV/comanda; aqui o garçom digita o total da mesa.
+  const CONSUMO_K = 'mm-mesa-consumo';
+  const consumoAll = () => { try { return JSON.parse(localStorage.getItem(CONSUMO_K)) || {}; } catch (e) { return {}; } };
+  const mesaKey = m => String(m || '').trim().toUpperCase();
+  // conta fechada: depois de fechar, a mesa começa do zero (outro cliente pode sentar na mesma mesa no mesmo dia)
+  const CLOSE_K = 'mm-mesa-fechada';
+  const fechadas = () => { try { return JSON.parse(localStorage.getItem(CLOSE_K)) || {}; } catch (e) { return {}; } };
+  const fecharMesa = m => { const f = fechadas(), c = consumoAll(); f[mesaKey(m)] = Date.now(); localStorage.setItem(CLOSE_K, JSON.stringify(f)); delete c[mesaKey(m)]; localStorage.setItem(CONSUMO_K, JSON.stringify(c)); };
+  const mesaUsos = m => fila.all().filter(r => r.st === 'aprovado' && isToday(r.decidedAt) && mesaKey(r.mesa) === mesaKey(m) && r.decidedAt > (fechadas()[mesaKey(m)] || 0));
+  let contaMesa = '';
+  const contaCard = m => {
+    const usos = mesaUsos(m), cons = consumoAll()[mesaKey(m)] || 0;
+    const cb = usos.filter(r => r.fonte !== 'voucher'), vc = usos.filter(r => r.fonte === 'voucher');
+    const tcb = cb.reduce((a, r) => a + r.aprovado, 0), tvc = vc.reduce((a, r) => a + r.aprovado, 0), desc = r2(tcb + tvc);
+    const pagar = Math.max(0, r2(cons - desc)), sobra = r2(desc - cons);
+    const linhas = (l, tipo) => l.map(r => `<div class="line"><span>${tipo} · ${esc(r.cliente)} <small>${new Date(r.decidedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></span><b>− ${brl(r.aprovado)}</b></div>`).join('');
+    return `<div class="card stack cm-card">
+      <div class="cm-top"><div><small>Mesa</small><h2>${esc(mesaKey(m))}</h2></div>${cons ? pill(pagar === 0 ? 'Conta coberta' : 'A pagar', pagar === 0 ? 'ok' : 'warn') : pill('Informe o consumo', 'info')}</div>
+      <label class="field"><span>Total consumido na mesa</span><input class="ctl" id="cmCons" inputmode="decimal" autocomplete="off" placeholder="R$ 0,00" value="${cons ? String(cons.toFixed(2)).replace('.', ',') : ''}"></label>
+      <div class="sh-box cm-box">
+        <div class="line"><span>Consumido</span><b>${cons ? brl(cons) : '—'}</b></div>
+        ${linhas(cb, 'Cashback')}${linhas(vc, 'Voucher')}
+        ${usos.length ? '' : '<div class="line"><span>Nenhum cashback ou voucher usado nesta mesa</span><b>—</b></div>'}
+        <div class="line"><span>Total de desconto</span><b>− ${brl(desc)}</b></div>
+        <div class="line cm-total"><span>Valor a pagar</span><b>${cons ? brl(pagar) : '—'}</b></div>
+      </div>
+      ${cons && sobra > 0.004 ? `<p class="sh-note">${icon('info')}<span>O desconto (${brl(desc)}) é maior que o consumo. Confira o total digitado.</span></p>` : ''}
+      <p class="muted" style="font-size:13px;margin:0">Cashback e voucher saem do saldo do cliente na hora da baixa. O valor a pagar é o que o restaurante cobra do cliente.</p>
+      <button type="button" class="btn btn-ghost" data-fechar="${esc(mesaKey(m))}">Fechar conta da mesa ${esc(mesaKey(m))}</button>
+    </div>`;
+  };
+  V.conta = () => {
+    const abertas = [...new Set(fila.all().filter(r => r.st === 'aprovado' && isToday(r.decidedAt) && r.mesa).map(r => mesaKey(r.mesa)))].filter(m => mesaUsos(m).length);
+    return `<div class="caixa-wrap"><div class="caixa-hero">${pill(GARCOM ? 'Garçom' : 'Caixa', 'dark')}<h1 style="font-size:clamp(28px,4vw,38px);font-weight:800;letter-spacing:-.04em;color:var(--ink-deep)">Conta da mesa</h1>
+      <p class="muted">Veja quanto a mesa consumiu, quanto saiu em cashback ou voucher e quanto falta pagar.</p></div>
+      <div class="card stack"><label class="field gm-mesa"><span>Número da mesa</span><input class="ctl" id="cmMesa" maxlength="8" autocomplete="off" placeholder="Ex.: 12" value="${esc(contaMesa)}"></label>
+      ${abertas.length ? `<div class="cm-chips"><small>Mesas com desconto hoje:</small>${abertas.map(m => `<button type="button" class="btn btn-ghost btn-sm" data-cm="${esc(m)}">Mesa ${esc(m)}</button>`).join('')}</div>` : ''}
+      <button class="btn btn-primary" id="cmOpen" style="height:${GARCOM ? 56 : 48}px">Ver conta</button></div>
+      <div id="cmOut">${contaMesa ? contaCard(contaMesa) : ''}</div></div>`;
+  };
+  V.conta.bind = () => {
+    const show = m => {
+      m = mesaKey(m); if (!m) { $('cmMesa').classList.add('err'); toast('Digite o número da mesa.'); return; }
+      contaMesa = m; $('cmMesa').value = m; $('cmOut').innerHTML = contaCard(m); bindCons();
+    };
+    const bindCons = () => {
+      const i = $('cmCons'); if (!i) return;
+      i.addEventListener('input', () => { const all = consumoAll(), v = parseMoney(i.value); if (v > 0) all[mesaKey(contaMesa)] = v; else delete all[mesaKey(contaMesa)]; localStorage.setItem(CONSUMO_K, JSON.stringify(all)); const keep = i.value; $('cmOut').innerHTML = contaCard(contaMesa); const n = $('cmCons'); n.value = keep; n.focus(); n.setSelectionRange(keep.length, keep.length); bindCons(); });
+    };
+    $('cmOut').addEventListener('click', e => { const b = e.target.closest('[data-fechar]'); if (!b) return; fecharMesa(b.dataset.fechar); show(b.dataset.fechar); toast('Conta da mesa ' + b.dataset.fechar + ' fechada.'); });
+    $('cmOpen').addEventListener('click', () => show($('cmMesa').value));
+    $('cmMesa').addEventListener('keydown', e => { if (e.key === 'Enter') show($('cmMesa').value); });
+    document.querySelectorAll('[data-cm]').forEach(b => b.addEventListener('click', () => show(b.dataset.cm)));
+    bindCons();
+  };
+
   // ================= ações das janelas =================
+  // botões de ação que ficam na própria tela (Criar voucher, Baixar PDF…) usam o mesmo tratamento das janelas
+  $('view').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) onGo(e); });
   $('shBody').addEventListener('click', e => onGo(e));
   function onGo(e) {
     const b = e.target.closest('[data-go]'); if (!b) return;
@@ -850,13 +1116,39 @@
       openSheet('ok', sheetHead('ok', 'check', 'Tudo certo', 'Plano ' + p.name + ' ativo!', 'Os recursos já estão liberados.') + `<div class="sh-actions"><button class="btn btn-primary" data-go="close">Fechar</button></div>`);
     }
     if (go === 'planCancel') { PLAN.current = null; $('sidePlan').textContent = 'Sem plano'; closeSheet(); render(true); toast('Assinatura cancelada.'); }
+    if (go === 'rpCsv') return rpCsv();
+    if (go === 'rpPdf') return rpPdf();
+    if (go === 'vcNew') return vcNewSheet();
+    if (go === 'vcStop') { MMW.stopRecorrencia(id); render(true); toast('Envio automático parado.'); return; }
+    if (go === 'vcCreate') {
+      const user = MMW.byEmail($('vcOwner').value), valor = parseMoney($('vcVal').value), data = $('vcDate').value;
+      const bad = (el, m) => { $(el).classList.add('err'); $(el).focus(); toast(m); };
+      if (!user) return bad('vcOwner', 'Esse e-mail não tem cadastro no Muito Mais.');
+      if (!(valor > 0)) return bad('vcVal', 'Digite o valor do voucher.');
+      if (!data || MMW.daysUntil(data) < 0) return bad('vcDate', 'A validade precisa ser de hoje em diante.');
+      const alg = (document.querySelector('[name="vcLoja"]:checked') || {}).value === 'algumas';
+      const lojas = alg ? [...document.querySelectorAll('[name="vcLojaId"]:checked')].map(x => x.value) : ['todas'];
+      if (alg && !lojas.length) return toast('Marque pelo menos uma loja.');
+      if ($('vcRec').checked) {
+        const dia = parseInt($('vcDia').value, 10); if (!(dia >= 1 && dia <= 28)) return bad('vcDia', 'Escolha um dia entre 1 e 28.');
+        MMW.addRecorrencia({ owner: user.id, valor, dia, meses: 3, lojas });
+      }
+      MMW.create({ owner: user.id, valor, validade: data, lojas });
+      closeSheet(); render(true); toast(brl(valor) + ' enviados para ' + user.n + '.'); return;
+    }
     if (go === 'baixa') {
+      setTimeout(() => mpRefresh && mpRefresh(), 60);
       const v = +b.dataset.v || 37.40, code = b.dataset.code, nome = b.dataset.n, mesa = b.dataset.mesa || '', un = $('cxUnit').value;
+      const fonte = b.dataset.fonte === 'voucher' ? 'voucher' : 'cashback', compra = $('bxCompra') ? parseMoney($('bxCompra').value || '') : (mesaUsos(mesa).length ? 0 : (consumoAll()[mesaKey(mesa)] || 0));   // consumo da mesa entra só na 1ª baixa da conta, para o relatório não somar a mesma compra duas vezes
+      if (fonte === 'voucher') {
+        const r = MMW.spend(b.dataset.vs, v, un);   // valida validade, loja e saldo e já desconta
+        if (!r.ok) { openSheet('err', sheetHead('err', 'x', 'Não deu para dar baixa', 'Voucher não pode ser usado', r.err) + `<div class="sh-actions"><button class="btn btn-err" data-go="close">Entendi</button></div>`); return; }
+      }
       VOUCHERS.unshift({ code, c: nome, v, u: un, st: 'Usado', dt: new Date().toLocaleString('pt-BR').slice(0, 17) });
-      // grava a baixa (o app do cliente fica sabendo) e mostra no histórico do dia
-      fila.add({ id: 'ap' + Date.now(), code, cliente: nome, valor: v, mesa, garcom: GARCOM ? ME : 'No caixa', unidade: un, at: Date.now(), st: 'aprovado', aprovado: v, by: ME, decidedAt: Date.now() });
-      if ($('cxCode')) $('cxCode').value = ''; if ($('cxMesa')) $('cxMesa').value = ''; $('cxHint').textContent = 'Toque em “Ler QR Code” e aponte para o celular do cliente';
-      openSheet('ok', sheetHead('ok', 'check', 'Baixa feita', brl(v) + ' de cashback', `${esc(nome)}${mesa ? ' · Mesa ' + esc(mesa) : ''} · ${code}`) + `<div class="sh-actions"><button class="btn btn-primary" data-go="close">Ok</button></div>`);
+      // grava a baixa (o app do cliente fica sabendo) e mostra no histórico e no relatório do dia
+      fila.add({ id: 'ap' + Date.now(), code, cliente: nome, valor: v, mesa, garcom: GARCOM ? ME : 'No caixa', unidade: un, at: Date.now(), st: 'aprovado', aprovado: v, by: ME, decidedAt: Date.now(), fonte, voucher: fonte === 'voucher' ? b.dataset.vs : null, compra });
+      if ($('cxCode')) $('cxCode').value = ''; $('cxHint').textContent = 'Toque em “Ler QR Code” e aponte para o celular do cliente';
+      openSheet('ok', sheetHead('ok', 'check', 'Baixa feita', brl(v) + (fonte === 'voucher' ? ' de voucher' : ' de cashback'), `${esc(nome)}${mesa ? ' · Mesa ' + esc(mesa) : ''} · ${code}`) + `<div class="sh-actions"><button class="btn btn-primary" data-go="close">Ok</button></div>`);
     }
   }
 
@@ -865,7 +1157,7 @@
     painel: ['Operação', 'Dashboard'], clientes: ['Operação', 'Clientes'], cliente: ['Clientes', 'Cliente'], transacoes: ['Operação', 'Transações'], vouchers: ['Operação', 'Vouchers'],
     cupons: ['Operação', 'Cupons fiscais'], risco: ['Operação', 'Análise de risco'], cashback: ['Programa', 'Cashback'], missoes: ['Programa', 'Missões'],
     funcionarios: ['Equipe', 'Funcionários'], unidades: ['Equipe', 'Unidades'], chaves: ['Equipe', 'Chaves de API'], configuracoes: ['Equipe', 'Configurações'],
-    plano: ['Configurações', 'Plano e cobrança'], caixa: ['Caixa', 'Validar no caixa'], baixas: ['Caixa', 'Baixas do dia']
+    plano: ['Configurações', 'Plano e cobrança'], caixa: ['Caixa', 'Validar no caixa'], baixas: ['Caixa', 'Baixas do dia'], relatorio: ['Operação', 'Relatório do caixa'], voucher: ['Caixa', 'Validar voucher'], conta: ['Caixa', 'Conta da mesa']
   };
   const route = { name: 'painel', param: null };
   const parse = () => {

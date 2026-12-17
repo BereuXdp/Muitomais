@@ -62,3 +62,16 @@ Eventos medidos quando a pessoa aceita os cookies: `clique_cadastro` (com o plan
 6. `https://muitomais.app/sitemap.xml` lista todas as páginas, incluindo `privacidade.html` e `termos.html`.
 7. Search Console: reenviar o sitemap e testar a verificação.
 8. No celular, a home não rola para o lado e o formulário abre o e-mail (ou o WhatsApp, se ativado).
+
+## Vouchers, carteira e transferências (o que o back-end precisa fazer)
+
+Hoje tudo isso roda no navegador (arquivo `site/assets/wallet.js`, dados em `localStorage`). Para valer de verdade, o servidor precisa:
+
+- **Voucher:** cada um com **número de série único no banco** (`MM-XXXXXXXX`), dono, valor, saldo, validade (padrão 3 meses), lojas onde vale e origem (empresa, recorrência ou transferência). Voucher vencido não pode ser usado nem transferido.
+- **Criação pelo admin:** o dono é buscado pelo **e-mail** entre quem tem cadastro. Recorrência ("todo dia 30") precisa de um job diário que gera o voucher na data (dia limitado a 1–28).
+- **Transferência:** valor parcial (abate do voucher original e cria um novo, com a mesma validade e lojas). Cashback **não** transfere. Registrar quem mandou, quem recebeu, valor e data.
+- **Transferir para qualquer pessoa:** se o e-mail ainda não tem conta, o novo voucher fica **reservado** (status "Aguardando cadastro", não pode ser usado) e passa para a conta quando a pessoa se cadastra com o mesmo e-mail. Quem mandou pode **desfazer** o envio enquanto estiver reservado (o valor volta ao voucher de origem). Sugestão: avisar o destinatário por e-mail e definir um prazo para reservas não resgatadas. Vale pensar em limite de transferências por mês/valor contra comércio paralelo.
+- **Baixa:** na tela "Validar voucher" (sem mesa) e, para cashback, em "Validar no caixa" (com mesa obrigatória). A baixa marca o voucher como usado no servidor e valida validade, loja e saldo.
+- **Relatório do caixa:** filtro por dia, planilha e PDF, com cliente, mesa, valor da compra, cashback usado, cashback gerado e voucher usado.
+- **Conta da mesa** (garçom e caixa): consumo da mesa, cashback e voucher usados e valor a pagar. Hoje o garçom digita o total consumido; no sistema real ele deve vir do PDV/comanda. O voucher só entra na conta da mesa se a mesa for informada na baixa (campo opcional).
+- **Regras de cashback na mesa:** o restaurante aceita até um valor de cashback **por conta** (soma de todos os clientes da mesa); acima disso, ou acima do que falta pagar, a baixa é **recusada** (o cliente gera outro QR com o valor certo). "Fechar conta da mesa" reinicia a mesa; no sistema real isso deve vir da comanda do PDV. O valor da compra do relatório usa o consumo da mesa (só na 1ª baixa da conta, para não somar duas vezes).

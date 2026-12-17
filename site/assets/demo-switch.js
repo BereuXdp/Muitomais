@@ -12,7 +12,9 @@
   const nome = CONTAS.find(c => c[0] === atual)[1];
   const css = `
   .dsw { position: fixed; z-index: 85; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); font-family: inherit; }
-  body::after { content: ""; display: block; height: 64px; }   /* espaço para o botão não cobrir o fim da página */
+  /* espaço para o botão não cobrir o fim da página. No painel, fica DENTRO da área clara (#view): antes era um bloco solto no fim da página e aparecia como uma faixa branca/escura depois do conteúdo */
+  #view { padding-bottom: 88px !important; }
+  body.dsw-cliente::after { content: ""; display: block; height: 64px; }
   .dsw-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 10px; border-radius: 20px; border: 0; cursor: pointer;
     background: #111827; color: #fff; font: inherit; font-size: 13px; font-weight: 700; box-shadow: 0 10px 28px -10px rgba(0,0,0,.55); }
   .dsw-btn i { font-style: normal; height: 22px; padding: 0 8px; border-radius: 11px; display: inline-grid; place-items: center; background: #47d398; color: #06251d; font-size: 12px; }

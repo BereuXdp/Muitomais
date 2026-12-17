@@ -307,6 +307,18 @@
   .day { margin: 18px 0 2px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
   .empty { padding: 36px 0; text-align: center; color: var(--ink-3); }
 
+  .pill.exp { background: #fde8e6; color: #b42318; }
+  .vch-row { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+  .vch-row:hover { background: var(--canvas); }
+  .vch-of { font-style: normal; font-weight: 500; font-size: 12.5px; color: var(--ink-3); }
+  .mz-cb { margin-top: 14px; padding: 14px; border-radius: 16px; background: var(--canvas); border: 1px solid var(--line); }
+  .mz-cbl span { color: var(--ink-3); padding-left: 10px; }
+  .mz-cbl b { color: var(--forest-800); }
+  /* --- Pagar com cashback ou voucher --- */
+  .use-src { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 4px; padding: 4px; border-radius: 16px; background: var(--canvas); border: 1px solid var(--line); }
+  .use-src button { height: 46px; border: 0; border-radius: 12px; background: transparent; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink-3); cursor: pointer; display: grid; gap: 0; align-content: center; line-height: 1.2; }
+  .use-src button b { font-size: 15px; font-weight: 800; color: var(--ink-deep); }
+  .use-src button[aria-pressed="true"] { background: #fff; color: var(--ink-deep); box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 16px -10px rgba(6,37,29,.35); }
   /* --- Dividir cashback --- */
   .w-actions { margin-top: 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border-radius: 20px; background: var(--mint-50); border: 1px solid var(--mint-150); }
   .w-actions .act-ic { width: 42px; height: 42px; background: #fff; }
@@ -669,12 +681,12 @@
               <div class="bal-val money"><small>R$</small><span data-count="48.30">48,30</span></div>
               <div class="bal-sub">
                 <div class="wait"><small>A liberar</small><b class="money">R$ 12,40</b></div>
-                <div><small>Ganho no mês</small><b class="money">R$ 21,20</b></div>
+                <div><small>Saldo total</small><b class="money" data-w="total">R$ 48,30</b></div>
               </div>
               <div class="bal-actions">
                 <button class="btn btn-lime" type="button" data-use><svg class="ic"><use href="#i-qr"/></svg>Usar cashback</button>
+                <button class="btn btn-glass" type="button" data-vuse><svg class="ic"><use href="#i-wallet"/></svg>Usar voucher</button>
                 <a class="btn btn-glass" href="#escanear"><svg class="ic"><use href="#i-scan"/></svg>Escanear cupom</a>
-                <a class="btn btn-glass" href="#carteira"><svg class="ic"><use href="#i-wallet"/></svg>Ver carteira</a>
               </div>
             </div>
 
@@ -753,11 +765,14 @@
       <!-- ========== CARTEIRA ========== -->
       <section class="view" id="v-carteira" data-title="Carteira">
         <div class="wallet-top">
-          <div class="stat dark"><small>Disponível</small><strong class="money">R$ 48,30</strong><em>Pronto para usar nos parceiros</em><button class="btn btn-lime btn-use" type="button" data-use><svg class="ic"><use href="#i-qr"/></svg>Usar cashback</button></div>
-          <div class="stat"><small>A liberar</small><strong class="money">R$ 12,40</strong><em style="color:#a86b00">1 nota em validação</em></div>
-          <div class="stat"><small>Total ganho</small><strong class="money">R$ 132,90</strong><em>desde 2025</em></div>
+          <div class="stat dark"><small>Saldo total</small><strong class="money" data-w="total">R$ 48,30</strong><em>Cashback R$ 48,30 + voucher <span class="money" data-w="vch">R$ 0,00</span></em><button class="btn btn-lime btn-use" type="button" data-use><svg class="ic"><use href="#i-qr"/></svg>Usar cashback</button></div>
+          <div class="stat"><small>Cashback</small><strong class="money">R$ 48,30</strong><em style="color:#a86b00">A liberar: R$ 12,40 (1 nota em validação)</em></div>
+          <div class="stat"><small>Voucher</small><strong class="money" data-w="vch">R$ 0,00</strong><em style="color:#a86b00">A liberar: <span class="money" data-w="next">—</span></em><button class="btn btn-primary btn-use" type="button" data-vuse><svg class="ic"><use href="#i-qr"/></svg>Usar voucher</button></div>
         </div>
-        <div class="w-actions">
+        <h3 class="sec-t" style="margin-top:20px">Meus vouchers</h3>
+        <div class="card"><div id="vchList"></div><p class="sh-note" style="margin:10px 4px 2px"><svg class="ic"><use href="#i-info"/></svg><span>Voucher pode ser transferido para qualquer pessoa, só com o e-mail. Cashback não: ele só serve na sua conta ou na mesa.</span></p></div>
+        <div id="vchHist"></div>
+        <div class="w-actions" style="margin-top:18px">
           <span class="act-ic"><svg class="ic"><use href="#i-users"/></svg></span>
           <p><b>Comeu em grupo?</b> Divida o cashback de uma compra com quem estava com você.</p>
           <button class="btn btn-primary" id="splitBtn"><svg class="ic"><use href="#i-users"/></svg>Dividir cashback</button>
@@ -846,7 +861,8 @@
 <div class="toast-x" id="toast" role="status" aria-live="polite"><i><svg class="ic" style="width:16px;height:16px"><use href="#i-check"/></svg></i><span id="toastText"></span></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script>
+<script src="assets/wallet.js"></script>
+  <script>
 (() => {
   const $ = id => document.getElementById(id);
   const icon = (n, s = '') => `<svg class="ic"${s ? ` style="${s}"` : ''}><use href="#i-${n}"/></svg>`;
@@ -881,7 +897,7 @@
     { n: 'Primeira visita', r: 'Burger House', prize: 3, end: 'Concluída em 5 de outubro' }
   ];
 
-  const brl = v => 'R$ ' + v.toFixed(2).replace('.', ',');
+  const brl = v => (v < 0 ? '− ' : '') + 'R$ ' + Math.abs(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const initials = n => n.split(' ').filter(w => /^[A-ZÀ-Ú]/.test(w)).map(w => w[0]).join('').slice(0, 2);
 
   // ---------- renderizações ----------
@@ -1221,7 +1237,11 @@
   };
   const USE_MIN_VALUE = 1;   // valor mínimo de resgate (TODO: vir do programa do restaurante)
   let useValue = null, useRest = 0, useCode = null;   // a mesa é o garçom que digita, antes de ler o QR
-  const useMax = () => Math.min(RESTS[useRest].lim, BALANCE);
+  let useSrc = 'cb', useVch = null, useUnit = 'u1';   // fonte do pagamento: cashback ou voucher
+  const vchList = () => MMW.mine(MMW.ME).filter(v => MMW.status(v) === 'Ativo');
+  const vchSel = () => { const l = vchList(); return l.find(v => v.serial === useVch) || l[0] || null; };
+  const vchUnits = v => MMW.STORES.filter(s => !v || MMW.valeEm(v, s.id));
+  const useMax = () => { if (useSrc === 'vch') { const v = vchSel(); return v ? v.saldo : 0; } return Math.min(RESTS[useRest].lim, BALANCE); };
   const showSheet = () => {
     clearTimeout(sheet._t);
     if (sheet.hidden) { sheet.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add('on'))); }
@@ -1230,31 +1250,34 @@
   const openUse = (focusRest = false) => {
     if (sheet.hidden) lastFocus = document.activeElement;
     clearInterval(useTimer);
-    const max = useMax(), lim = RESTS[useRest].lim;
+    const vm = useSrc === 'vch', vs = vm ? vchSel() : null, max = useMax(), lim = RESTS[useRest].lim;
+    if (vm && vs) { useVch = vs.serial; if (!vchUnits(vs).some(s => s.id === useUnit)) useUnit = (vchUnits(vs)[0] || {}).id; }
     if (useValue === null || useValue > max) useValue = max;
     const quick = [5, 10, 20].filter(v => v < max);
     const fmtIn = v => v.toFixed(2).replace('.', ',');
     $('sheetBox').className = 'sheet t-ok';
-    $('shBody').innerHTML = `<p class="sh-kicker">Usar cashback</p>
-      <h2 class="sh-title" id="shTitle" tabindex="-1">Quanto você quer gastar?</h2>
-      <p class="sh-sub">Você tem <b class="money">${brl(BALANCE)}</b> disponível.</p>
+    $('shBody').innerHTML = `<p class="sh-kicker">${vm ? 'Usar voucher' : 'Usar cashback'}</p>
+      <h2 class="sh-title" id="shTitle" tabindex="-1">${vm ? 'Quanto do voucher você quer usar?' : 'Quanto você quer gastar?'}</h2>
+      <p class="sh-sub">${vm ? (vs ? 'Escolha o voucher e a loja.' : 'Você não tem voucher ativo agora.') : 'Você tem <b class="money">' + brl(BALANCE) + '</b> disponível.'}</p>
       <form id="useForm" novalidate>
-        <label class="field-use"><span>Onde você vai usar</span>
+        ${vm ? (vs ? `<label class="field-use"><span>Qual voucher</span><select id="useVch">${vchList().map(v => `<option value="${v.serial}" ${v.serial === vs.serial ? 'selected' : ''}>${brl(v.saldo)} · vale até ${MMW.fmt(v.validade)}</option>`).join('')}</select></label>
+        <label class="field-use"><span>Em qual loja</span><select id="useUnit">${vchUnits(vs).map(s => `<option value="${s.id}" ${s.id === useUnit ? 'selected' : ''}>${s.n}</option>`).join('')}</select></label>
+        <p class="use-limit">${icon('info')}<span>Vale em: ${esc(MMW.lojasTxt(vs))}. Vence em ${MMW.fmt(vs.validade)}.</span></p>` : '') : `<label class="field-use"><span>Onde você vai usar</span>
           <select id="useRest">${RESTS.map((r, i) => `<option value="${i}" ${i === useRest ? 'selected' : ''}>${esc(r.n)}</option>`).join('')}</select></label>
-        <p class="use-limit">${icon('info')}<span>Este restaurante deixa usar até <b class="money">${brl(lim)}</b> de cashback por compra${lim > BALANCE ? ', mas você tem ' + brl(BALANCE) : ''}.</span></p>
+        <p class="use-limit">${icon('info')}<span>Este restaurante deixa usar até <b class="money">${brl(lim)}</b> de cashback por compra${lim > BALANCE ? ', mas você tem ' + brl(BALANCE) : ''}.</span></p>`}
         <label class="use-amount"><span>R$</span><input id="useVal" inputmode="decimal" autocomplete="off" value="${fmtIn(useValue)}" aria-label="Valor do cashback a gastar"></label>
         <input type="range" class="use-range" id="useRange" min="${USE_MIN_VALUE}" max="${max}" step="0.5" value="${useValue}" aria-label="Ajustar valor">
         <div class="use-scale"><span>${brl(USE_MIN_VALUE)}</span><span>${brl(max)}</span></div>
         <div class="use-quick" role="group" aria-label="Valores rápidos">${quick.map(v => `<button type="button" data-q="${v}">${brl(v).replace(',00', '')}</button>`).join('')}<button type="button" data-q="${max}">Máximo</button></div>
         <p class="sp-err" id="useErr" aria-live="polite"></p>
-        <div class="res-actions"><button class="btn btn-primary" type="submit" id="useGo">${icon('qr')}Gerar QR Code</button></div>
+        <div class="res-actions"><button class="btn btn-primary" type="submit" id="useGo"${vm && !vs ? ' disabled' : ''}>${icon('qr')}Gerar QR Code</button>${vm ? `<button class="btn btn-ghost" type="button" data-use>Usar cashback</button>` : `<button class="btn btn-ghost" type="button" data-vuse>${icon('wallet')}Usar voucher <b class="money">${brl(MMW.balance(MMW.ME))}</b></button>`}</div>
       </form>`;
     showSheet();
     const inp = $('useVal'), range = $('useRange');
     const check = () => {
       const v = parseBRL(inp.value);
       const msg = !v ? 'Digite o valor que você quer gastar.' : v < USE_MIN_VALUE ? 'O mínimo é ' + brl(USE_MIN_VALUE) + '.'
-        : v > max + 1e-9 ? (max < lim ? 'Você tem só ' + brl(BALANCE) + ' disponível.' : 'O limite deste restaurante é ' + brl(lim) + ' por compra.') : '';
+        : v > max + 1e-9 ? (vm ? 'O saldo deste voucher é ' + brl(max) + '.' : max < lim ? 'Você tem só ' + brl(BALANCE) + ' disponível.' : 'O limite deste restaurante é ' + brl(lim) + ' por compra.') : '';
       $('useErr').textContent = inp.value.trim() ? msg : '';
       $('useGo').disabled = !!msg;
       if (!msg) range.value = v;
@@ -1264,7 +1287,10 @@
     inp.addEventListener('input', check);
     range.addEventListener('input', () => { inp.value = fmtIn(+range.value); check(); });
     document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { inp.value = fmtIn(+b.dataset.q); check(); }));
-    $('useRest').addEventListener('change', e => { const v = check(); if (v) useValue = v; useRest = +e.target.value; openUse(true); });
+    if ($('useRest')) $('useRest').addEventListener('change', e => { const v = check(); if (v) useValue = v; useRest = +e.target.value; openUse(true); });
+    if ($('useVch')) $('useVch').addEventListener('change', e => { useVch = e.target.value; useValue = null; openUse(true); });
+    if ($('useUnit')) $('useUnit').addEventListener('change', e => { useUnit = e.target.value; });
+    document.querySelectorAll('[data-src]').forEach(b => b.addEventListener('click', () => { if (useSrc !== b.dataset.src) { useSrc = b.dataset.src; useValue = null; openUse(); } }));
     $('useForm').addEventListener('submit', e => { e.preventDefault(); const v = check(); if (v) { useValue = v; showUseQr(); } else inp.focus(); });
     check();
     requestAnimationFrame(() => {
@@ -1276,21 +1302,21 @@
   const showUseQr = () => {
     clearInterval(useTimer);
     // QR: MMV1:VCH-XXXX:cliente:valor
-    const code = newVoucher(), payload = `MMV1:${code}:c1:${useValue.toFixed(2)}`;
+    const code = newVoucher(), vm = useSrc === 'vch', vs = vm ? vchSel() : null, payload = `MMV1:${code}:c1:${useValue.toFixed(2)}` + (vm && vs ? `:vs=${vs.serial}:un=${useUnit}` : '');
     useCode = code;
     // demonstração: o leitor do garçom (empresa.html) pega este QR neste mesmo navegador
-    store.set('mm-demo-ultimo-voucher', JSON.stringify({ payload, code, nome: 'Marina Souza', at: Date.now() }));
+    store.set('mm-demo-ultimo-voucher', JSON.stringify({ payload, code, nome: MMW.userName(MMW.ME), at: Date.now() }));
     let left = USE_MIN * 60;
     $('shBody').innerHTML = `<button class="sp-back" data-use>${icon('back')}Alterar valor</button>
-      <p class="sh-kicker">Usar cashback</p>
+      <p class="sh-kicker">${vm ? 'Usar voucher' : 'Usar cashback'}</p>
       <h2 class="sh-title" id="shTitle" tabindex="-1">Mostre este QR ao garçom</h2>
-      <p class="sh-sub">Ele lê o código e o caixa aprova o desconto na sua conta.</p>
+      <p class="sh-sub">Ele lê o código e dá a baixa na hora, direto na sua conta.</p>
       <div class="use-qr" id="useQr">${qrSvg(payload) || `<p class="muted" style="text-align:center;font-size:14px">Não foi possível desenhar o QR. Informe o código abaixo.</p>`}</div>
       <p class="use-code" aria-label="Código do voucher">${code}</p>
       <p class="use-timer" id="useTimer">Válido por <b id="useLeft">${USE_MIN}:00</b></p>
       <p class="use-status" id="useStatus" aria-live="polite"></p>
-      <div class="sh-box"><div class="receipt-line"><span>Restaurante</span><b>${esc(RESTS[useRest].n)}</b></div><div class="receipt-line"><span>Valor a gastar</span><b class="big money">${brl(useValue)}</b></div>
-        <div class="receipt-line"><span>Fica na carteira</span><b class="money">${brl(Math.round((BALANCE - useValue) * 100) / 100)}</b></div></div>
+      <div class="sh-box"><div class="receipt-line"><span>${vm ? 'Loja' : 'Restaurante'}</span><b>${vm ? esc(MMW.storeName(useUnit)) : esc(RESTS[useRest].n)}</b></div><div class="receipt-line"><span>${vm ? 'Voucher a gastar' : 'Valor a gastar'}</span><b class="big money">${brl(useValue)}</b></div>
+        <div class="receipt-line"><span>${vm ? 'Fica no voucher' : 'Fica na carteira'}</span><b class="money">${brl(Math.round(((vm && vs ? vs.saldo : BALANCE) - useValue) * 100) / 100)}</b></div></div>
       <div class="res-actions"><button class="btn btn-ghost" data-use-new>Gerar novo código</button></div>`;
     requestAnimationFrame(() => $('shTitle').focus({ preventScroll: true }));
     useTimer = setInterval(() => {
@@ -1318,10 +1344,10 @@
     $('sheetBox').className = 'sheet t-' + (r.st === 'aprovado' ? 'ok' : 'err');
     $('shBody').innerHTML = r.st === 'aprovado'
       ? `<span class="sh-ic">${icon('check')}</span><p class="sh-kicker">Baixa feita</p>
-        <h2 class="sh-title" id="shTitle" tabindex="-1">Cashback usado!</h2>
+        <h2 class="sh-title" id="shTitle" tabindex="-1">${r.fonte === 'voucher' ? 'Voucher usado!' : 'Cashback usado!'}</h2>
         <p class="sh-sub">${esc(RESTS[useRest].n)}${r.mesa ? ' · Mesa ' + esc(r.mesa) : ''}</p>
         <div class="sh-box"><div class="receipt-line"><span>Descontado da sua conta</span><b class="big money">${brl(r.aprovado)}</b></div>
-          <div class="receipt-line"><span>Fica na carteira</span><b class="money">${brl(Math.round((BALANCE - r.aprovado) * 100) / 100)}</b></div></div>
+          <div class="receipt-line"><span>${r.fonte === 'voucher' ? 'Fica no voucher' : 'Fica na carteira'}</span><b class="money">${r.fonte === 'voucher' ? brl((MMW.all().find(v => v.serial === r.voucher) || { saldo: 0 }).saldo) : brl(Math.round((BALANCE - r.aprovado) * 100) / 100)}</b></div></div>
         ${r.aprovado < r.valor ? `<p class="sh-note">${icon('info')}<span>Você pediu ${brl(r.valor)}, mas as regras do restaurante liberaram ${brl(r.aprovado)} nesta compra. O resto continua na sua carteira.</span></p>` : ''}
         <p class="sh-note">${icon('receipt')}<span>Peça o cupom fiscal e escaneie para ganhar cashback desta compra também.</span></p>
         <div class="res-actions"><button class="btn btn-primary" data-act="close">Fechar</button></div>`
@@ -1334,9 +1360,85 @@
     toast(r.st === 'aprovado' ? `Cashback usado: ${brl(r.aprovado)}` : 'O caixa recusou o uso do cashback');
   });
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-use]')) openUse(false);
+    if (e.target.closest('[data-vuse]')) { useSrc = 'vch'; useValue = null; openUse(false); }
+    else if (e.target.closest('[data-use]')) { useSrc = 'cb'; useValue = null; openUse(false); }
     else if (e.target.closest('[data-use-new]')) showUseQr();
   });
+
+  // ---------- vouchers na carteira ----------
+  // O voucher é crédito dado pela empresa: cai direto na conta, tem número de série único e validade.
+  // Cashback NÃO se transfere; voucher sim (inteiro ou em parte).
+  const vcStatPill = s => `<span class="pill ${s === 'Ativo' ? 'ok' : s === 'Usado' ? 'split' : s === 'Aguardando cadastro' ? 'wait' : 'exp'}">${s}</span>`;
+  const whenTxt = d => d < 0 ? 'atrasado' : d === 0 ? 'hoje' : d === 1 ? 'amanhã' : `em ${d} dias`;
+  const voucherTotals = () => {
+    const bal = MMW.balance(MMW.ME), next = MMW.scheduled(MMW.ME)[0];
+    document.querySelectorAll('[data-w="vch"]').forEach(e => { e.textContent = brl(bal); });
+    document.querySelectorAll('[data-w="total"]').forEach(e => { e.textContent = brl(Math.round((BALANCE + bal) * 100) / 100); });
+    document.querySelectorAll('[data-w="next"]').forEach(e => {
+      e.innerHTML = next ? `${brl(next.valor)} ${whenTxt(MMW.daysUntil(next.proxima))}` : 'Nenhum agendado';
+    });
+  };
+  const renderVouchers = () => {
+    const box = $('vchList'); if (!box) return;
+    MMW.runDue();
+    const L = MMW.mine(MMW.ME).sort((a, b) => ({ Ativo: 0, Vencido: 2, Usado: 1 }[MMW.status(a)] - { Ativo: 0, Vencido: 2, Usado: 1 }[MMW.status(b)]) || (a.validade < b.validade ? -1 : 1));
+    const sch = MMW.scheduled(MMW.ME);
+    box.innerHTML = `${sch.map(r => `<div class="act"><span class="act-ic gift">${icon('clock')}</span><div class="act-body"><b>A liberar: ${brl(r.valor)}</b><small>Cai ${whenTxt(MMW.daysUntil(r.proxima))} (${MMW.fmt(r.proxima)}) · todo dia ${r.dia}</small></div><span class="pill wait">Agendado</span></div>`).join('')}
+      ${L.length ? L.map(v => { const st = MMW.status(v); return `<button class="act vch-row" data-vch="${v.serial}" type="button"><span class="act-ic">${icon('qr')}</span><div class="act-body"><b>${brl(v.saldo)}${v.saldo < v.valor ? ` <em class="vch-of">de ${brl(v.valor)}</em>` : ''}</b><small>${esc(MMW.lojasTxt(v))} · vence ${MMW.fmt(v.validade)}</small></div>${vcStatPill(st)}</button>`; }).join('') : (sch.length ? '' : '<p class="empty">Você ainda não tem vouchers.</p>')}`;
+    const pend = MMW.pendingBy(MMW.ME);
+    box.innerHTML += pend.map(p => `<div class="act"><span class="act-ic">${icon('clock')}</span><div class="act-body"><b>${brl(p.saldo)} para ${esc(p.pendEmail)}</b><small>Aguardando a pessoa criar a conta · vence ${MMW.fmt(p.validade)}</small></div><button class="btn btn-ghost" style="height:36px;padding:0 12px" type="button" data-vundo="${p.serial}">Desfazer</button></div>`).join('');
+    voucherTotals();
+    const hist = MMW.transfers().filter(t => t.de === MMW.ME || t.para === MMW.ME).slice(0, 6);
+    const hb = $('vchHist'); if (hb) hb.innerHTML = hist.length ? `<h3 class="sec-t" style="margin-top:22px">Transferências</h3><div class="card">${hist.map(t => `<div class="act"><span class="act-ic">${icon('users')}</span><div class="act-body"><b>${t.de === MMW.ME ? 'Enviado para ' + esc(MMW.userName(t.para)) : 'Recebido de ' + esc(MMW.userName(t.de))}</b><small>${new Date(t.at).toLocaleString('pt-BR').slice(0, 17)} · ${t.origem} → ${t.destino}</small></div><b class="money ${t.de === MMW.ME ? '' : 'val-pos'}">${t.de === MMW.ME ? '− ' : '+ '}${brl(t.valor)}</b></div>`).join('')}</div>` : '';
+  };
+  const vSheet = html => { if (sheet.hidden) lastFocus = document.activeElement; $('sheetBox').className = 'sheet t-ok'; $('shBody').innerHTML = html; showSheet(); requestAnimationFrame(() => { const t = $('shTitle'); if (t) t.focus({ preventScroll: true }); }); };
+  const openVoucher = ser => {
+    const v = MMW.all().find(x => x.serial === ser); if (!v) return;
+    const st = MMW.status(v);
+    vSheet(`<p class="sh-kicker">Voucher</p><h2 class="sh-title" id="shTitle" tabindex="-1">${brl(v.saldo)}${v.saldo < v.valor ? ` <small style="font-size:15px;color:var(--ink-3)">de ${brl(v.valor)}</small>` : ''}</h2>
+      <p class="sh-sub">${vcStatPill(st)}</p>
+      <div class="sh-box"><div class="receipt-line"><span>Onde vale</span><b>${esc(MMW.lojasTxt(v))}</b></div>
+        <div class="receipt-line"><span>Vence em</span><b>${MMW.fmt(v.validade)}${st === 'Ativo' ? ` <small>(${whenTxt(MMW.daysUntil(v.validade))})</small>` : ''}</b></div>
+        <div class="receipt-line"><span>Número de série</span><b>${v.serial}</b></div>
+        <div class="receipt-line"><span>Origem</span><b>${v.origem === 'transferencia' ? 'Transferido por ' + esc(v.de || '') : v.origem === 'recorrencia' ? 'Envio automático' : 'Dado pelo restaurante'}</b></div></div>
+      ${st === 'Vencido' ? `<p class="sh-note">${icon('info')}<span>Voucher vencido não pode ser usado nem transferido.</span></p>` : ''}
+      <div class="res-actions">${st === 'Ativo' ? `<button class="btn btn-primary" data-vtr="${v.serial}">${icon('users')}Transferir</button><button class="btn btn-ghost" data-src-go="vch">${icon('qr')}Usar agora</button>` : `<button class="btn btn-ghost" data-act="close">Fechar</button>`}</div>`);
+  };
+  const openTransfer = ser => {
+    const v = MMW.all().find(x => x.serial === ser); if (!v) return;
+    vSheet(`<button class="sp-back" data-vch="${ser}">${icon('back')}Voltar</button><p class="sh-kicker">Transferir voucher</p><h2 class="sh-title" id="shTitle" tabindex="-1">Para quem?</h2>
+      <p class="sh-sub">Para qualquer pessoa, só com o e-mail. Você pode mandar só uma parte.</p>
+      <form id="trForm" novalidate>
+        <label class="field-use"><span>E-mail de quem vai receber</span><input id="trTo" type="email" inputmode="email" autocomplete="off" placeholder="nome@email.com"></label>
+        <label class="use-amount"><span>R$</span><input id="trVal" inputmode="decimal" autocomplete="off" value="${v.saldo.toFixed(2).replace('.', ',')}" aria-label="Valor a transferir"></label>
+        <p class="use-limit" id="trInfo">${icon('info')}<span>Saldo deste voucher: <b class="money">${brl(v.saldo)}</b>. A outra pessoa recebe um voucher novo com a mesma validade (${MMW.fmt(v.validade)}) e as mesmas lojas.</span></p>
+        <p class="sp-err" id="trErr" aria-live="polite"></p>
+        <div class="res-actions"><button class="btn btn-primary" type="submit">Transferir</button></div>
+      </form>`);
+    const info = () => { const x = parseBRL($('trVal').value); const rest = Math.round((v.saldo - (x || 0)) * 100) / 100; $('trInfo').innerHTML = `${icon('info')}<span>${x > 0 && x <= v.saldo ? `Você manda <b class="money">${brl(x)}</b> e fica com <b class="money">${brl(rest)}</b> neste voucher.` : `Saldo deste voucher: <b class="money">${brl(v.saldo)}</b>.`}</span>`; };
+    $('trVal').addEventListener('input', info);
+    $('trForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const dest = MMW.byEmail($('trTo').value), x = parseBRL($('trVal').value), to = dest ? dest.id : '';
+      if (!$('trTo').value.trim()) { $('trErr').textContent = 'Digite o e-mail de quem vai receber.'; return; }
+      const r = MMW.transfer(MMW.ME, dest ? dest.id : $('trTo').value, x, ser), nome = r.ok ? (dest ? dest.n : r.para) : '';
+      if (!r.ok) { $('trErr').textContent = r.err; return; }
+      renderVouchers();
+      vSheet(`<span class="sh-ic">${icon('check')}</span><p class="sh-kicker">Transferido</p><h2 class="sh-title" id="shTitle" tabindex="-1">${brl(x)} enviados</h2>
+        <p class="sh-sub">${r.pendente ? `Para <b>${esc(nome)}</b>, que ainda não tem conta. O voucher fica reservado e cai na conta assim que essa pessoa se cadastrar com este e-mail. Até lá você pode desfazer o envio.` : `Para ${esc(nome)}. Ficou registrado: quem mandou, quem recebeu, valor e data.`}</p>
+        <div class="sh-box">${r.pendente ? `<div class="receipt-line"><span>Status</span><b>Aguardando cadastro</b></div>` : ''}<div class="receipt-line"><span>Voucher novo</span><b>${r.novo.serial}</b></div><div class="receipt-line"><span>Vale até</span><b>${MMW.fmt(r.novo.validade)}</b></div></div>
+        <div class="res-actions"><button class="btn btn-primary" data-act="close">Ok</button></div>`);
+      toast(r.pendente ? `${brl(x)} reservados para ${nome}.` : `${brl(x)} enviados para ${nome.split(' ')[0]}.`);
+    });
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-vch]'); if (a) { openVoucher(a.dataset.vch); return; }
+    const t = e.target.closest('[data-vtr]'); if (t) { openTransfer(t.dataset.vtr); return; }
+    const u = e.target.closest('[data-vundo]'); if (u) { const r = MMW.cancelPending(MMW.ME, u.dataset.vundo); renderVouchers(); toast(r.ok ? `Envio desfeito. ${brl(r.valor)} voltaram para o seu voucher.` : r.err); return; }
+    if (e.target.closest('[data-src-go]')) { useSrc = 'vch'; useValue = null; openUse(); }
+  });
+  addEventListener('storage', e => { if (e.key && e.key.indexOf('mm-w-') === 0) renderVouchers(); });
+  renderVouchers();
 
   // ---------- mesa: dividir a conta em tempo real ----------
   // 1) cada pessoa entra pelo link/QR e diz o que pediu (só o nome);
@@ -1813,18 +1915,71 @@
   };
 
   // fechar a conta
+  // ---- cashback na conta dividida ----
+  // O restaurante aceita até um valor de cashback por conta (painel → Cashback → limite). A soma de todos não pode passar disso,
+  // e ninguém usa mais do que tem nem mais do que deve. Padrão: divide proporcional ao consumo entre quem tem saldo; cada um pode mudar.
+  // TODO(API): o saldo de cada pessoa vem do servidor; aqui só o seu é real, os outros são de exemplo.
+  const mzLimitC = () => Math.round(RESTS[0].lim * 100);
+  const mzSaldoC = p => Math.round((p.id === me ? BALANCE : (typeof p.saldo === 'number' ? p.saldo : 6 + (Array.from(p.n).reduce((a, ch) => a + ch.charCodeAt(0), 0) % 45))) * 100);
+  const mzCbPlan = (m, c) => {
+    const lim = mzLimitC(), man = m.cb || {}, cb = {}; let left = lim;
+    c.rows.forEach(r => { if (r.p.id in man) { cb[r.p.id] = Math.max(0, Math.min(man[r.p.id], mzSaldoC(r.p), r.tot)); left -= cb[r.p.id]; } });
+    left = Math.max(0, left);
+    let pool = c.rows.filter(r => !(r.p.id in man) && r.tot > 0 && mzSaldoC(r.p) > 0);
+    while (pool.length && left > 0) {
+      const sum = pool.reduce((a, r) => a + r.tot, 0), capped = pool.filter(r => Math.min(mzSaldoC(r.p), r.tot) <= Math.floor(left * r.tot / sum));
+      if (!capped.length) { pool.forEach(r => { cb[r.p.id] = Math.floor(left * r.tot / sum); }); left -= pool.reduce((a, r) => a + cb[r.p.id], 0); break; }
+      capped.forEach(r => { cb[r.p.id] = Math.min(mzSaldoC(r.p), r.tot); left -= cb[r.p.id]; });
+      pool = pool.filter(r => !capped.includes(r));
+    }
+    c.rows.forEach(r => { if (!(r.p.id in cb)) cb[r.p.id] = 0; });
+    const used = Object.values(cb).reduce((a, v) => a + v, 0);
+    return { cb, used, rest: Math.max(0, lim - used), lim };
+  };
+  let mzCbCtx = { saldo: 0, tot: 0, room: 0, lim: 0 };
+  const mzCbCheck = v => {   // v em centavos; devolve a mensagem de erro ou ''
+    if (!(v >= 0)) return 'Digite o valor que quer usar.';
+    if (v > mzCbCtx.saldo) return 'Você tem só ' + fmtC(mzCbCtx.saldo) + ' de cashback.';
+    if (v > mzCbCtx.tot) return 'Sua parte na conta é ' + fmtC(mzCbCtx.tot) + '. Não dá para usar mais que isso.';
+    if (v > mzCbCtx.room) return `Passa do limite da conta: o restaurante aceita ${fmtC(mzCbCtx.lim)} no total e restam ${fmtC(mzCbCtx.room)} para você.`;
+    return '';
+  };
   const mzOpenBill = () => {
-    const c = mzCalc(mz);
+    const c = mzCalc(mz), pl = mzCbPlan(mz, c), mineR = c.rows.find(r => r.p.id === me), mySal = mineR ? mzSaldoC(mineR.p) : 0, myCb = pl.cb[me] || 0;
+    const room = Math.max(0, pl.lim - (pl.used - myCb));
+    mzCbCtx = { saldo: mySal, tot: mineR ? mineR.tot : 0, room, lim: pl.lim };
+    const maxMine = Math.max(0, Math.min(mySal, mzCbCtx.tot, room));
     mzSheet(`<p class="sh-kicker">Fechar a conta</p>
       <h2 class="sh-title" id="shTitle" tabindex="-1">Quanto cada um paga</h2>
       <p class="sh-sub">Mesa ${mz.code} · ${mz.service ? mz.service + '% de serviço incluído' : 'sem taxa de serviço'}</p>
-      <div class="sh-box">${c.rows.map(r => `<div class="receipt-line"><span>${r.p.id === me ? 'Você' : esc(r.p.n)}${r.p.paid ? ' · pagou' : ''}</span><b class="money">${fmtC(r.tot)}</b></div>`).join('')}
+      <div class="sh-box">${c.rows.map(r => `<div class="receipt-line"><span>${r.p.id === me ? 'Você' : esc(r.p.n)}${r.p.paid ? ' · pagou' : ''}</span><b class="money">${fmtC(r.tot)}</b></div>${pl.cb[r.p.id] ? `<div class="receipt-line mz-cbl"><span>↳ cashback</span><b class="money">− ${fmtC(pl.cb[r.p.id])}</b></div>` : ''}`).join('')}
         ${c.looseTot ? `<div class="receipt-line"><span>Sem dono</span><b class="money">${fmtC(c.looseTot)}</b></div>` : ''}
         <div class="receipt-line"><span>Total da conta</span><b class="money">${fmtC(c.total)}</b></div>
+        ${pl.used ? `<div class="receipt-line"><span>Cashback usado</span><b class="money">− ${fmtC(pl.used)}</b></div><div class="receipt-line"><span>Total a pagar</span><b class="money">${fmtC(c.total - pl.used)}</b></div>` : ''}
         <div class="receipt-line"><span>Falta pagar</span><b class="big money">${fmtC(c.falta)}</b></div></div>
+      <div class="mz-cb"><p class="sh-kicker" style="margin:0 0 6px">Cashback na conta</p>
+        <p class="use-limit">${icon('info')}<span>Este restaurante aceita até <b class="money">${fmtC(pl.lim)}</b> de cashback por conta. <b class="money" id="mzCbRest">Restam ${fmtC(pl.rest)}</b> para a mesa.</span></p>
+        <label class="use-amount"><span>R$</span><input id="mzCbVal" inputmode="decimal" autocomplete="off" value="${(myCb / 100).toFixed(2).replace('.', ',')}" aria-label="Quanto cashback você quer usar"></label>
+        <p class="sp-err" id="mzCbErr" aria-live="polite"></p>
+        <p class="muted" style="font-size:13px;margin:4px 2px 8px">Seu saldo: <b class="money">${fmtC(mySal)}</b>. O padrão divide entre quem tem saldo, na proporção do que cada um consumiu. Você pode mudar o seu.</p>
+        <div class="use-quick"><button type="button" data-mz="cbMax" data-v="${maxMine}">Máximo ${fmtC(maxMine)}</button><button type="button" data-mz="cbZero">Não usar</button><button type="button" data-mz="cbSave" style="grid-column:1/-1;background:var(--forest-800);color:#fff">Usar este valor</button></div></div>
+      <label class="field-use" style="margin-top:12px"><span>Número da mesa no restaurante${pl.used ? ' (obrigatório com cashback)' : ''}</span><input id="mzMesaNum" maxlength="8" autocomplete="off" placeholder="Ex.: 12" value="${esc(mz.mesaNum || '')}"></label>
+      <p class="sp-err" id="mzMesaErr" aria-live="polite"></p>
       ${c.looseTot ? `<p class="sh-note" style="--bg:#fff6e0;--tink:#8a5a00">${icon('alert')}<span>Ainda tem item sem dono. Resolva antes de fechar ou ele fica fora da divisão.</span></p>` : ''}
       <p class="sh-note">${icon('receipt')}<span>Depois de pagar, peça o cupom fiscal e escaneie: cada um ganha cashback sobre o que pagou.</span></p>
       <div class="res-actions"><button class="btn btn-primary" data-mz="closeBill">Fechar a conta para todos</button><button class="btn btn-ghost" data-mz="close">Voltar</button></div>`);
+  };
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'mzCbVal') return;
+    const v = Math.round(parseBRL(e.target.value) * 100), msg = e.target.value.trim() ? mzCbCheck(v) : '';
+    $('mzCbErr').textContent = msg;
+    $('mzCbRest').textContent = msg ? 'Restam ' + fmtC(mzCbCtx.room) + ' para você' : 'Restam ' + fmtC(Math.max(0, mzCbCtx.room - (v || 0))) + ' para a mesa';
+  });
+  // registra o uso no caixa (cada um com cashback entra ligado à mesa), uma vez só
+  const mzRegisterCb = (m, c, pl, mesaNum) => {
+    const l = (() => { try { return JSON.parse(localStorage.getItem('mm-caixa-fila')) || []; } catch (x) { return []; } })(), now = Date.now();
+    c.rows.forEach((r, i) => { const v = pl.cb[r.p.id]; if (v > 0) l.unshift({ id: 'ap' + now + i, code: 'MESA-' + m.code, cliente: r.p.n, valor: v / 100, mesa: mesaNum, garcom: 'Dividir mesa', unidade: 'u1', at: now, st: 'aprovado', aprovado: v / 100, by: 'App', decidedAt: now, fonte: 'cashback', voucher: null, compra: r.tot / 100 }); });
+    try { localStorage.setItem('mm-caixa-fila', JSON.stringify(l.slice(0, 200))); } catch (x) {}
   };
 
   document.addEventListener('click', e => {
@@ -1858,7 +2013,22 @@
     }
     else if (a === 'forgot') { closeSheet(); setTimeout(() => { const el = $('mzLines'); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }, 320); }
     else if (a === 'paid') { mzSave(m => { const p = m.people.find(x => x.id === me); if (p) p.paid = !p.paid; }); toast(mzPerson(me).paid ? 'Marcado como pago.' : 'Desfeito.'); }
-    else if (a === 'closeBill') { closeSheet(); mzSave(m => { m.closed = true; }); toast('Conta fechada. Cada um já vê a sua parte.'); }
+    else if (a === 'cbMax') { $('mzCbVal').value = (+b.dataset.v / 100).toFixed(2).replace('.', ','); $('mzCbVal').dispatchEvent(new Event('input', { bubbles: true })); }
+    else if (a === 'cbZero') { $('mzCbVal').value = '0,00'; $('mzCbVal').dispatchEvent(new Event('input', { bubbles: true })); }
+    else if (a === 'cbSave') {
+      const v = Math.round(parseBRL($('mzCbVal').value) * 100), msg = mzCbCheck(v);
+      if (msg) { $('mzCbErr').textContent = msg; $('mzCbVal').focus(); return; }
+      mzSave(m => { m.cb = m.cb || {}; m.cb[me] = v; m.mesaNum = ($('mzMesaNum').value || m.mesaNum || '').trim(); });
+      mzOpenBill(); toast(v ? 'Você vai usar ' + fmtC(v) + ' de cashback.' : 'Você não vai usar cashback.');
+    }
+    else if (a === 'closeBill') {
+      const c = mzCalc(mz), pl = mzCbPlan(mz, c), mesaNum = ($('mzMesaNum').value || '').trim().toUpperCase();
+      if (pl.used > 0 && !mesaNum) { $('mzMesaErr').textContent = 'Digite o número da mesa no restaurante: todo uso de cashback fica ligado a uma mesa.'; $('mzMesaNum').focus(); return; }
+      const first = !mz.closed;
+      closeSheet(); mzSave(m => { m.closed = true; m.mesaNum = mesaNum; m.cbFinal = pl.cb; });
+      if (first && pl.used > 0) mzRegisterCb(mz, c, pl, mesaNum);
+      toast('Conta fechada. Cada um já vê a sua parte.');
+    }
     else if (a === 'leave') { MZ_SES.set(null); mz = null; me = null; renderMesa(); toast('Você saiu da mesa. Dá para voltar pelo link.'); }
   });
   document.addEventListener('change', e => {

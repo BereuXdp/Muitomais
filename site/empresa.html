@@ -47,10 +47,37 @@
   .side-nav .caixa[aria-current="page"] .ic { color: var(--forest-950); }
   .side-nav a .ext { width: 14px; height: 14px; margin-left: auto; opacity: .5; }
   /* perfil garçom: caixa + consulta de clientes, transações e vouchers (itens com data-g) */
-  body.perfil-garcom .side-nav > :not(.caixa), body.perfil-garcom .top-ic, body.perfil-garcom .top-av, body.perfil-garcom .top-search, body.perfil-garcom #topCaixa { display: none !important; }
+  body.perfil-garcom .side-nav > :not(.caixa):not(.vnav), body.perfil-garcom .top-ic, body.perfil-garcom .top-av, body.perfil-garcom .top-search, body.perfil-garcom #topCaixa { display: none !important; }
   /* perfil caixa: aprovações + caixa + consulta */
   body.perfil-caixa .side-nav > :not(.caixa):not([data-g]):not([data-c]), body.perfil-caixa .top-ic, body.perfil-caixa .top-av { display: none !important; }
   .side-nav .aprovar { margin-top: 10px; }
+  .mp-box { border: 1px solid var(--line); border-radius: 16px; padding: 14px; background: var(--canvas); display: grid; gap: 10px; }
+  .mp-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .mp-h b { font-size: 18px; color: var(--ink-deep); }
+  .cm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .cm-top small { color: var(--ink-3); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+  .cm-top h2 { margin: 2px 0 0; font-size: 34px; letter-spacing: -.04em; color: var(--ink-deep); }
+  .cm-box .line small { color: var(--ink-3); margin-left: 6px; }
+  .cm-total { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; font-size: 17px; }
+  .cm-total b { font-size: 22px; color: var(--ink-deep); }
+  .cm-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .cm-chips small { color: var(--ink-3); width: 100%; }
+  .vc-or { display: flex; align-items: center; gap: 10px; margin: 6px 0 0; font-size: 13px; color: var(--ink-3); }
+  .vc-or::before, .vc-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  /* relatório do caixa */
+  .rp-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+  .rp-filter .field { margin: 0; min-width: 150px; }
+  .rp-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rp-tot td { background: var(--canvas); }
+  .print-only { display: none; }
+  @media print {
+    body.print-report .side, body.print-report .topbar, body.print-report .page-head .acts, body.print-report .no-print, body.print-report .dsw, body.print-report #toast, body.print-report .scrim { display: none !important; }
+    body.print-report, body.print-report .main, body.print-report .content { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+    body.print-report .app, body.print-report .shell { display: block !important; }
+    body.print-report .print-only { display: block; margin: 0 0 10px; font-size: 14px; }
+    body.print-report .card { box-shadow: none; border: 1px solid #ddd; }
+    body.print-report::after { display: none; }
+  }
   .side-nav .count[hidden] { display: none; }
   /* aprovar cashback */
   /* criar conta da equipe */
@@ -671,6 +698,7 @@
       <a href="#painel" data-nav="painel"><svg class="ic"><use href="#i-grid"/></svg>Dashboard</a>
       <a href="#clientes" data-nav="clientes" data-g><svg class="ic"><use href="#i-users"/></svg>Clientes</a>
       <a href="#transacoes" data-nav="transacoes" data-g><svg class="ic"><use href="#i-list"/></svg>Transações</a>
+      <a href="#relatorio" data-nav="relatorio" data-c><svg class="ic"><use href="#i-file"/></svg>Relatório do caixa</a>
       <a href="#vouchers" data-nav="vouchers" data-g><svg class="ic"><use href="#i-ticket"/></svg>Vouchers</a>
       <a href="#cupons" data-nav="cupons"><svg class="ic"><use href="#i-receipt"/></svg>Cupons fiscais</a>
       <a href="#risco" data-nav="risco"><svg class="ic"><use href="#i-shield"/></svg>Análise de risco<span class="count" id="riskCount"></span></a>
@@ -687,6 +715,8 @@
       <!-- TODO: trocar pelo endereço final da área de atendimentos da Dev+ -->
       <a href="https://devmais.com/atendimento" id="navSuporte" target="_blank" rel="noopener"><svg class="ic"><use href="#i-headset"/></svg>Suporte<svg class="ic ext" aria-hidden="true"><use href="#i-ext"/></svg></a>
       <a href="#baixas" data-nav="baixas" class="aprovar" data-c><svg class="ic"><use href="#i-check"/></svg>Baixas do dia</a>
+      <a href="#conta" data-nav="conta" class="vnav" data-c data-g><svg class="ic"><use href="#i-receipt"/></svg>Conta da mesa</a>
+      <a href="#voucher" data-nav="voucher" class="vnav" data-c data-g><svg class="ic"><use href="#i-ticket"/></svg>Validar voucher</a>
       <a href="#caixa" data-nav="caixa" class="caixa"><svg class="ic"><use href="#i-scan"/></svg>Validar no caixa</a>
     </nav>
     <div class="side-user">
@@ -724,6 +754,7 @@
 </div>
 <div class="toast-x" id="toast" role="status" aria-live="polite"><i><svg class="ic" style="width:16px;height:16px"><use href="#i-check"/></svg></i><span id="toastText"></span></div>
 
+<script src="assets/wallet.js"></script>
 <script src="assets/empresa.js"></script>
 <!-- DEMONSTRAÇÃO: trocar de conta (admin, caixa, garçom, cliente). Remover em produção. -->
 <script src="assets/demo-switch.js"></script>
