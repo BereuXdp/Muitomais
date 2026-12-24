@@ -1,8 +1,11 @@
 {
-  "name": "muito-mais-site",
+  "name": "trokado-site",
   "private": true,
   "type": "module",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0"
+  },
+  "scripts": {
+    "dev": "npx -y browser-sync start --server --port 3000 --no-ui --no-notify --no-ghost-mode --files \"**/*.html,assets/**/*,brand/**/*\""
   }
 }

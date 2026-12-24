@@ -1,4 +1,4 @@
-// Muito Mais — administração da plataforma (mesmas áreas do admin original, com dados de exemplo)
+// Trokado — administração da plataforma (mesmas áreas do admin original, com dados de exemplo)
 (() => {
   const $ = id => document.getElementById(id);
   const icon = (n, s = '') => `<svg class="ic"${s ? ` style="${s}"` : ''}><use href="#i-${n}"/></svg>`;
@@ -124,7 +124,7 @@
   const barChart = (vals, labels) => {
     const W = 600, H = 200, P = { l: 6, r: 6, t: 10, b: 22 }, n = vals.length, iw = W - P.l - P.r, ih = H - P.t - P.b, bw = iw / n, max = Math.max(...vals, 1);
     let g = ''; for (let k = 0; k <= 3; k++) { const y = P.t + ih * k / 3; g += `<line class="gl" x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}"/>`; }
-    vals.forEach((v, i) => { const h = ih * v / max, x = P.l + i * bw + bw * .2, w = bw * .6; g += `<rect x="${x}" y="${P.t + ih - h}" width="${w}" height="${h}" rx="4" fill="${i === n - 1 ? '#47d398' : '#0fa36e'}"><title>${labels[i]}: ${v}</title></rect>`; if (i % 2 === 0) g += `<text class="ax" x="${x + w / 2}" y="${H - 6}" text-anchor="middle">${labels[i]}</text>`; });
+    vals.forEach((v, i) => { const h = ih * v / max, x = P.l + i * bw + bw * .2, w = bw * .6; g += `<rect x="${x}" y="${P.t + ih - h}" width="${w}" height="${h}" rx="4" fill="${i === n - 1 ? '#0a0a0a' : '#fc8f2b'}"><title>${labels[i]}: ${v}</title></rect>`; if (i % 2 === 0) g += `<text class="ax" x="${x + w / 2}" y="${H - 6}" text-anchor="middle">${labels[i]}</text>`; });
     return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="NFC-e por dia">${g}</svg>`;
   };
 
@@ -263,7 +263,7 @@
       <div class="grid-2" style="margin-top:16px">
         <div class="card"><div class="card-head"><div><h2>Assinaturas por plano</h2></div><a class="btn btn-ghost btn-sm" href="#billing/assinaturas">Assinaturas</a></div>${hbarsMini(PLANOS.map(p => [p.n, EMPRESAS.filter(e => e.plan === p.n).length]))}</div>
         <div class="card"><div class="card-head"><div><h2>Atenção</h2><p>Itens que precisam de ação.</p></div></div>
-          ${EMPRESAS.filter(e => e.bill === 'PAST_DUE').map(e => `<a class="item" href="#empresas/${e.id}" style="display:flex"><span class="item-ic" style="background:#fff6e0;color:#8a5a00;border-color:#f6e3b8">${icon('alert')}</span><div class="item-body"><b>${esc(e.n)}</b><p>Assinatura em atraso · plano ${e.plan}</p></div>${icon('chev')}</a>`).join('') || '<p class="empty">Nada pendente.</p>'}</div>
+          ${EMPRESAS.filter(e => e.bill === 'PAST_DUE').map(e => `<a class="item" href="#empresas/${e.id}" style="display:flex"><span class="item-ic" style="background:#fff5d9;color:#8a5a00;border-color:#f6e3b8">${icon('alert')}</span><div class="item-body"><b>${esc(e.n)}</b><p>Assinatura em atraso · plano ${e.plan}</p></div>${icon('chev')}</a>`).join('') || '<p class="empty">Nada pendente.</p>'}</div>
       </div>`;
   };
   const hbarsMini = rows => { const max = Math.max(...rows.map(r => r[1]), 1); return `<div class="hbars">${rows.map(([l, v]) => `<div class="hbar"><span>${l}</span><span class="track"><i style="--w:${Math.max(3, v / max * 100)}%"></i></span><b>${v}</b></div>`).join('')}</div>`; };
@@ -314,7 +314,7 @@
   V.faturas = () => head('Faturas', 'Faturas locais. A fatura da plataforma de pagamento não é NFS-e brasileira.', `<button class="btn btn-ghost btn-sm" data-retry>${icon('refresh')}Atualizar</button>`) +
     table([['Número'], ['Empresa'], ['Valor', 'num'], ['Vencimento'], ['Status']], FATURAS.map(f => `<tr><td class="mono"><b>${f[0]}</b></td><td>${esc(f[1])}</td><td class="num">${brl(f[2])}</td><td>${f[3]}</td><td>${pill(f[4], f[4] === 'Paga' ? 'ok' : 'warn')}</td></tr>`), 'Nenhuma fatura.');
   V.reconciliacao = () => head('Reconciliação', 'Diferenças entre o registro local e a plataforma de pagamento.', `<button class="btn btn-ghost btn-sm" data-retry>${icon('refresh')}Verificar de novo</button>`) + `
-    <div class="card">${DIVERG.filter(d => !d.ok).map(d => `<div class="item" data-d="${d.id}"><span class="item-ic" style="background:#fff6e0;color:#8a5a00;border-color:#f6e3b8">${icon('scale')}</span><div class="item-body"><b>${esc(d.emp)}</b><p>${d.txt}</p></div><button class="btn btn-primary btn-sm" data-dfix>Marcar como resolvida</button></div>`).join('') || '<p class="empty">Nenhuma divergência encontrada.</p>'}</div>`;
+    <div class="card">${DIVERG.filter(d => !d.ok).map(d => `<div class="item" data-d="${d.id}"><span class="item-ic" style="background:#fff5d9;color:#8a5a00;border-color:#f6e3b8">${icon('scale')}</span><div class="item-body"><b>${esc(d.emp)}</b><p>${d.txt}</p></div><button class="btn btn-primary btn-sm" data-dfix>Marcar como resolvida</button></div>`).join('') || '<p class="empty">Nenhuma divergência encontrada.</p>'}</div>`;
   [V.pagamentos, V.faturas, V.reconciliacao].forEach(v => { v.bind = () => document.querySelectorAll('[data-retry]').forEach(b => b.addEventListener('click', () => toast('Dados atualizados.'))); });
   const recBind = V.reconciliacao.bind;
   V.reconciliacao.bind = () => { recBind(); document.querySelectorAll('[data-dfix]').forEach(b => b.addEventListener('click', () => { DIVERG.find(d => d.id === b.closest('[data-d]').dataset.d).ok = true; render(true); toast('Divergência resolvida.'); })); };
@@ -395,7 +395,7 @@
 
   // --- Saúde do sistema ---
   V.sistema = () => head('Saúde do sistema', 'Serviços, integrações e webhooks. Segredos não são exibidos.', `<button class="btn btn-ghost btn-sm" id="svcRetry">${icon('refresh')}Verificar de novo</button>`) + `
-    <div class="grid-2">${SVC.map(([n, d, k]) => `<div class="svc"><span class="dot" style="--c:${k === 'ok' ? '#0fa36e' : k === 'warn' ? '#e0a100' : '#dc4b4b'}"></span><div><b>${n}</b><small>${d}</small></div>${pill(k === 'ok' ? 'Normal' : 'Atenção', k === 'ok' ? 'ok' : 'warn')}</div>`).join('')}</div>
+    <div class="grid-2">${SVC.map(([n, d, k]) => `<div class="svc"><span class="dot" style="--c:${k === 'ok' ? '#fc8f2b' : k === 'warn' ? '#e0a100' : '#e94f37'}"></span><div><b>${n}</b><small>${d}</small></div>${pill(k === 'ok' ? 'Normal' : 'Atenção', k === 'ok' ? 'ok' : 'warn')}</div>`).join('')}</div>
     <p class="muted" style="margin-top:14px;font-size:13.5px">Última verificação: ${now()}</p>`;
   V.sistema.bind = () => $('svcRetry').addEventListener('click', () => { render(true); toast('Serviços verificados.'); });
 
@@ -450,7 +450,7 @@
     Object.assign(route, { key, view, param });
     const [grp, t] = ROUTES[key];
     $('crumbGrp').textContent = grp; $('crumb').textContent = title || t;
-    document.title = (title || t) + ' — Administração Muito Mais';
+    document.title = (title || t) + ' — Administração Trokado';
     document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     closeSheet(); setMenu(false); render();
     if (changed) scrollTo(0, 0);

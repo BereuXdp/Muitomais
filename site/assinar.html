@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cadastro — Muito Mais</title>
-<meta name="description" content="Cadastre seu restaurante no Muito Mais: escolha o plano e crie o acesso ao painel da loja.">
+<title>Cadastro — Trokado</title>
+<meta name="description" content="Cadastre seu restaurante no Trokado: escolha o plano e crie o acesso ao painel da loja.">
 <!-- seo:start -->
 <link rel="canonical" href="https://muitomais.app/assinar.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Muito Mais">
+<meta property="og:site_name" content="Trokado">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="Cadastro — Muito Mais">
-<meta property="og:description" content="Cadastre seu restaurante no Muito Mais: escolha o plano e crie o acesso ao painel da loja.">
+<meta property="og:title" content="Cadastro — Trokado">
+<meta property="og:description" content="Cadastre seu restaurante no Trokado: escolha o plano e crie o acesso ao painel da loja.">
 <meta property="og:url" content="https://muitomais.app/assinar.html">
 <meta property="og:image" content="https://muitomais.app/brand/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Cadastro — Muito Mais">
-<meta name="twitter:description" content="Cadastre seu restaurante no Muito Mais: escolha o plano e crie o acesso ao painel da loja.">
+<meta name="twitter:title" content="Cadastro — Trokado">
+<meta name="twitter:description" content="Cadastre seu restaurante no Trokado: escolha o plano e crie o acesso ao painel da loja.">
 <meta name="twitter:image" content="https://muitomais.app/brand/og.png">
 <!-- seo:end -->
-<meta name="theme-color" content="#06251d">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="icon" type="image/svg+xml" href="brand/icon.svg">
 <link rel="alternate icon" type="image/png" href="brand/logo-icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/pages.css">
 <style>
   body { min-height: 100vh; }
@@ -34,7 +34,7 @@
   [hidden] { display: none !important; }
 
   /* topo */
-  .co-top { position: sticky; top: 0; z-index: 30; background: rgba(248,250,249,.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .co-top { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
   .co-top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 68px; }
   .co-back { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 10px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: #fff; font-size: 14px; font-weight: 500; color: var(--ink-2); }
   .co-back:hover { border-color: var(--forest-800); color: var(--forest-800); }
@@ -64,7 +64,7 @@
   .pk { position: relative; cursor: pointer; display: flex; flex-direction: column; gap: 2px; padding: 16px; border-radius: 18px; border: 1.5px solid var(--line); background: #fff; transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
   .pk:hover { border-color: var(--green-500); }
   .pk input { position: absolute; opacity: 0; pointer-events: none; }
-  .pk:has(input:checked) { border-color: var(--forest-800); background: var(--mint-50); box-shadow: 0 0 0 4px rgba(15,163,110,.12); }
+  .pk:has(input:checked) { border-color: var(--forest-800); background: var(--mint-50); box-shadow: 0 0 0 4px rgba(252,143,43,.12); }
   .pk:has(input:focus-visible) { outline: 2px solid var(--green-500); outline-offset: 2px; }
   .pk-ok { position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line-strong); color: transparent; }
   .pk:has(input:checked) .pk-ok { background: var(--forest-800); border-color: var(--forest-800); color: #fff; }
@@ -91,15 +91,15 @@
   .grid .full { grid-column: 1 / -1; }
   .field { display: grid; gap: 6px; min-width: 0; }
   .field > span { font-size: 13.5px; font-weight: 600; color: var(--ink-deep); }
-  .field .err-t { font-style: normal; font-size: 12.5px; font-weight: 600; color: #c43c3c; }
+  .field .err-t { font-style: normal; font-size: 12.5px; font-weight: 600; color: #c93a24; }
   .field .err-t:empty { display: none; }
   .ctl { height: 50px; width: 100%; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line-strong); background: #fff; font: inherit; font-size: 15px; color: var(--ink-deep); outline: 0; transition: border-color .2s ease, box-shadow .2s ease; }
-  .ctl:focus { border-color: var(--green-500); box-shadow: 0 0 0 4px rgba(15,163,110,.14); }
-  .ctl.err { border-color: #dc4b4b; box-shadow: 0 0 0 4px rgba(220,75,75,.1); }
-  .ctl::placeholder { color: #9aa8a2; }
+  .ctl:focus { border-color: var(--green-500); box-shadow: 0 0 0 4px rgba(252,143,43,.14); }
+  .ctl.err { border-color: #e94f37; box-shadow: 0 0 0 4px rgba(233,79,55,.1); }
+  .ctl::placeholder { color: #a1a1a1; }
   .agree { margin-top: 18px; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ink-2); cursor: pointer; }
   .agree input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--forest-800); flex: none; }
-  .agree.err { color: #c43c3c; }
+  .agree.err { color: #c93a24; }
 
   /* resumo */
   .summary { position: sticky; top: 88px; }
@@ -119,7 +119,7 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   .sum-foot { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: var(--ink-3); text-align: center; }
   .sum-foot .ic { width: 14px; height: 14px; }
-  .form-err { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #fdecec; color: #a52a2a; font-size: 13.5px; font-weight: 600; }
+  .form-err { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #fdebe7; color: #a3301e; font-size: 13.5px; font-weight: 600; }
   .form-err:empty { display: none; }
 
   /* confirmação */
@@ -147,18 +147,13 @@
     .co-head { padding: 24px 0 16px; }
   }
   /* logo nova: cubo + nome em duas linhas */
-  .brand .mm-logo { display: block; width: auto; height: 36px; flex: none; }
-  .brand .wm { display: flex; flex-direction: column; line-height: .9; font-size: .8em; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
-  .brand .wm .muito { color: #2db160; }
-  .brand .wm .mais { color: #0c9444; }
-  footer .brand .wm .muito, .side .brand .wm .muito { color: #fff; }
-  footer .brand .wm .mais, .side .brand .wm .mais { color: var(--green-300); }
+  .brand .mm-logo { display: block; width: auto; height: 28px; flex: none; }
 </style>
 <link rel="stylesheet" href="assets/contato.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs><linearGradient id="mm-icon" x1="40" y1="0" x2="40" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="#065F46"/><stop offset=".55" stop-color="#0FA36E"/><stop offset="1" stop-color="#47D398"/></linearGradient></defs>
+  <defs><linearGradient id="mm-icon" x1="40" y1="0" x2="40" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="#0a0a0a"/><stop offset=".55" stop-color="#fc8f2b"/><stop offset="1" stop-color="#fcc92b"/></linearGradient></defs>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
@@ -167,9 +162,8 @@
 
 <header class="co-top">
   <div class="wrap">
-    <a href="index.html" class="brand" aria-label="Muito Mais — início">
-      <img class="mm-logo" src="brand/icon.svg" width="36" height="30" alt="">
-      <span class="wm"><span class="muito">Muito</span><span class="mais">Mais</span></span>
+    <a href="index.html" class="brand" aria-label="Trokado — início">
+      <img class="mm-logo" src="brand/logo.svg" width="123" height="28" alt="">
     </a>
     <span class="co-secure"><svg class="ic"><use href="#i-lock"/></svg><span>Cadastro seguro</span></span>
     <a href="planos.html" class="co-back"><svg class="ic"><use href="#i-back"/></svg>Planos</a>
@@ -207,7 +201,7 @@
           <label class="field"><span>CNPJ</span><input class="ctl" id="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00"><em class="err-t"></em></label>
           <label class="field full"><span>Crie uma senha</span><input class="ctl" id="senha" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"><em class="err-t"></em></label>
         </div>
-        <label class="agree" id="agreeL"><input type="checkbox" id="agree">Li e aceito os termos de uso e a política de privacidade do Muito Mais.</label>
+        <label class="agree" id="agreeL"><input type="checkbox" id="agree">Li e aceito os termos de uso e a política de privacidade do Trokado.</label>
       </section>
     </div>
 
@@ -217,7 +211,7 @@
       <div id="sLines" style="margin-top:6px"></div>
       <div class="total"><span>Valor do plano</span><strong id="sTotal"></strong></div>
       <button class="btn btn-primary go-btn" type="submit" id="goBtn"><span class="lbl">Criar cadastro</span><span class="spin" aria-hidden="true"></span></button>
-      <p style="margin-top:12px;font-size:13.5px;color:var(--ink-3,#6b7a75);text-align:center">Cancele quando quiser, sem multa e sem fidelidade.</p>
+      <p style="margin-top:12px;font-size:13.5px;color:var(--ink-3,#737373);text-align:center">Cancele quando quiser, sem multa e sem fidelidade.</p>
       <p class="form-err" id="formErr" role="alert"></p>
       <p class="sum-foot"><svg class="ic"><use href="#i-lock"/></svg>Seus dados ficam protegidos.</p>
     </aside>
@@ -309,7 +303,7 @@
     }
     $('formErr').textContent = '';
     const btn = $('goBtn'); btn.classList.add('loading'); btn.disabled = true;
-    // TODO: enviar o cadastro para o sistema do Muito Mais (hoje só simula)
+    // TODO: enviar o cadastro para o sistema do Trokado (hoje só simula)
     setTimeout(() => {
       const p = PLANS[S.plan], n = units();
       $('dRest').textContent = $('rest').value.trim();

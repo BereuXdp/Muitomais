@@ -1,4 +1,4 @@
-/* Muito Mais — vouchers da carteira (painel da empresa + app do cliente).
+/* Trokado — vouchers da carteira (painel da empresa + app do cliente).
    PROTÓTIPO: os dados ficam no localStorage deste navegador, para o painel e o app conversarem.
    TODO(API): tudo isto vira tabela no banco. O voucher cai direto na conta do usuário, com número de série único,
    e a baixa/transferência são feitas no servidor (nunca no aparelho). */

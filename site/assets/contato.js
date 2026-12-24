@@ -23,7 +23,7 @@
     var rest = (f.get('restaurante') || '').toString().trim();
     if (!nome || !rest) { (form.elements[nome ? 'restaurante' : 'nome']).focus(); return; }
     var texto = [
-      'Olá! Quero conhecer o Muito Mais para o meu restaurante.',
+      'Olá! Quero conhecer o Trokado para o meu restaurante.',
       '',
       'Nome: ' + nome,
       'Restaurante: ' + rest,
@@ -33,7 +33,7 @@
     if (CONTATO.whatsapp) {
       window.open('https://wa.me/' + CONTATO.whatsapp + '?text=' + encodeURIComponent(texto), '_blank', 'noopener');
     } else {
-      location.href = 'mailto:' + CONTATO.email + '?subject=' + encodeURIComponent('Quero conhecer o Muito Mais') + '&body=' + encodeURIComponent(texto);
+      location.href = 'mailto:' + CONTATO.email + '?subject=' + encodeURIComponent('Quero conhecer o Trokado') + '&body=' + encodeURIComponent(texto);
     }
   });
 })();

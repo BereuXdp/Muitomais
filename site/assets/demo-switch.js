@@ -16,21 +16,21 @@
   #view { padding-bottom: 88px !important; }
   body.dsw-cliente::after { content: ""; display: block; height: 64px; }
   .dsw-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 10px; border-radius: 20px; border: 0; cursor: pointer;
-    background: #111827; color: #fff; font: inherit; font-size: 13px; font-weight: 700; box-shadow: 0 10px 28px -10px rgba(0,0,0,.55); }
-  .dsw-btn i { font-style: normal; height: 22px; padding: 0 8px; border-radius: 11px; display: inline-grid; place-items: center; background: #47d398; color: #06251d; font-size: 12px; }
-  .dsw-btn:focus-visible { outline: 2px solid #47d398; outline-offset: 2px; }
-  .dsw-menu { position: absolute; right: 0; bottom: 48px; width: 250px; max-width: calc(100vw - 32px); padding: 8px; border-radius: 18px; background: #fff; border: 1px solid #d5e3dc;
-    box-shadow: 0 24px 48px -20px rgba(6,37,29,.45); transform-origin: bottom right; animation: dsw-in .18s ease-out both; }
+    background: #0a0a0a; color: #fff; font: inherit; font-size: 13px; font-weight: 700; box-shadow: 0 10px 28px -10px rgba(0,0,0,.55); }
+  .dsw-btn i { font-style: normal; height: 22px; padding: 0 8px; border-radius: 11px; display: inline-grid; place-items: center; background: #fcc92b; color: #0a0a0a; font-size: 12px; }
+  .dsw-btn:focus-visible { outline: 2px solid #fcc92b; outline-offset: 2px; }
+  .dsw-menu { position: absolute; right: 0; bottom: 48px; width: 250px; max-width: calc(100vw - 32px); padding: 8px; border-radius: 18px; background: #fff; border: 1px solid #dcdcdc;
+    box-shadow: 0 24px 48px -20px rgba(10,10,10,.45); transform-origin: bottom right; animation: dsw-in .18s ease-out both; }
   .dsw-menu[hidden] { display: none; }
   @keyframes dsw-in { from { opacity: 0; transform: translateY(6px) scale(.97); } }
   @media (prefers-reduced-motion: reduce) { .dsw-menu { animation: none; } }
-  .dsw-menu p { margin: 4px 8px 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6b7280; }
-  .dsw-menu a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; padding: 10px 10px; border-radius: 12px; color: #111827; text-decoration: none; }
-  .dsw-menu a:hover, .dsw-menu a:focus-visible { background: #f4fbf8; outline: none; }
+  .dsw-menu p { margin: 4px 8px 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #666666; }
+  .dsw-menu a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; padding: 10px 10px; border-radius: 12px; color: #0a0a0a; text-decoration: none; }
+  .dsw-menu a:hover, .dsw-menu a:focus-visible { background: #f5f5f5; outline: none; }
   .dsw-menu a b { font-size: 14px; }
-  .dsw-menu a small { grid-column: 1; font-size: 12.5px; color: #6b7280; }
-  .dsw-menu a[aria-current="true"] { background: #d7eee4; }
-  .dsw-menu a[aria-current="true"]::after { content: "atual"; grid-column: 2; grid-row: 1 / span 2; font-size: 11px; font-weight: 700; color: #065f46; }
+  .dsw-menu a small { grid-column: 1; font-size: 12.5px; color: #666666; }
+  .dsw-menu a[aria-current="true"] { background: #ffefc2; }
+  .dsw-menu a[aria-current="true"]::after { content: "atual"; grid-column: 2; grid-row: 1 / span 2; font-size: 11px; font-weight: 700; color: #0a0a0a; }
   @media (max-width: 960px) { body.dsw-cliente .dsw { bottom: calc(96px + env(safe-area-inset-bottom)); } }`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   if (atual === 'cliente') document.body.classList.add('dsw-cliente');

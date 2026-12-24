@@ -1,26 +1,30 @@
-/* Muito Mais — base compartilhada das páginas internas (planos, entrar). Extraída de index.html. */
+/* Trokado — base compartilhada das páginas internas (planos, entrar). Extraída de index.html. */
   :root {
-    /* Paleta original Muito Mais */
-    --forest-950: #06251d;
-    --forest-900: #0a3328;
-    --forest-800: #065f46;
-    --forest-700: #0c6b4a;
-    --green-500: #0fa36e;
-    --green-300: #47d398;
-    --mint-200: #c9f6e2;
-    --mint-150: #d7eee4;
-    --mint-50: #f4fbf8;
-    --canvas: #f8faf9;
+    /* Paleta Trokado: preto, amarelo e laranja. Os nomes antigos (forest, green, mint) foram mantidos para não quebrar as páginas. */
+    --forest-950: #0a0a0a;
+    --forest-900: #1c1c1c;
+    --forest-800: #0a0a0a;
+    --forest-700: #333333;
+    --green-500: #fc8f2b;
+    --green-300: #fcc92b;
+    --mint-200: #fdd75c;
+    --mint-150: #ffefc2;
+    --mint-50: #f5f5f5;
+    --yellow: #fcc92b;
+    --red: #e94f37;
+    --sand: #fcb02b;
+    --blue: #0a0a0a;
+    --canvas: #ffffff;
     --paper: #ffffff;
-    --line: #d5e3dc;
-    --line-strong: #c5d4cd;
-    --sage: #8ea59b;
-    --ink: #1f2937;
-    --ink-deep: #111827;
-    --ink-2: #4b5563;
-    --ink-3: #6b7280;
+    --line: #dcdcdc;
+    --line-strong: #c4c4c4;
+    --sage: #757575;
+    --ink: #0a0a0a;
+    --ink-deep: #0a0a0a;
+    --ink-2: #4a4a4a;
+    --ink-3: #666666;
 
-    --brand-gradient: linear-gradient(180deg, #065f46 0%, #0fa36e 55%, #47d398 100%);
+    --brand-gradient: linear-gradient(180deg, #0a0a0a 0%, #fc8f2b 55%, #fcc92b 100%);
 
     --radius-card: 20px;
     --radius-panel: 28px;
@@ -29,7 +33,7 @@
 
     --max: 1200px;
     --gutter: 24px;
-    --font: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -75,7 +79,7 @@
     color: var(--forest-800);
   }
   .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green-500); }
-  .accent { color: var(--green-500); }
+  .accent { background: linear-gradient(transparent 60%, var(--yellow) 60% 90%, transparent 90%); color: var(--ink-deep); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
   /* ---------- Buttons ---------- */
   .btn {
@@ -89,7 +93,7 @@
   .btn-primary { background: var(--forest-800); color: #fff; }
   .btn-primary:hover { background: var(--forest-700); }
   .btn-lime { background: var(--green-300); color: var(--forest-950); }
-  .btn-lime:hover { background: #5fe0aa; }
+  .btn-lime:hover { background: #fdd75c; }
   .btn-ghost { background: var(--paper); color: var(--ink-deep); border: 1px solid var(--line); }
   .btn-ghost:hover { border-color: var(--forest-800); color: var(--forest-800); }
   .btn-outline { background: var(--paper); color: var(--ink-deep); border: 1px solid var(--line-strong); }
@@ -135,10 +139,8 @@
     border-radius: var(--radius-pill);
     transition: box-shadow .25s ease;
   }
-  .nav.scrolled { box-shadow: 0 10px 30px -18px rgba(6,37,29,.35); }
+  .nav.scrolled { box-shadow: 0 10px 30px -18px rgba(10,10,10,.35); }
   .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -0.03em; }
-  .brand .muito { color: var(--ink-deep); }
-  .brand .mais { color: var(--green-500); }
   .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; }
   .nav-links a {
     display: inline-flex; height: 40px; align-items: center; padding: 0 16px;
@@ -200,9 +202,9 @@
   .plan.featured {
     margin: -48px 0 -36px; padding-top: 56px; border-radius: 30px; color: #fff; z-index: 1;
     background:
-      radial-gradient(120% 60% at 100% 0%, rgba(71,211,152,.45), transparent 60%),
-      linear-gradient(180deg, #0fa36e 0%, #0c7d56 55%, #065f46 100%);
-    box-shadow: 0 50px 70px -40px rgba(6,95,70,.75), 0 30px 60px -30px rgba(15,163,110,.55);
+      radial-gradient(120% 60% at 100% 0%, rgba(252,143,43,.45), transparent 60%),
+      linear-gradient(180deg, #5a2f08 0%, #1c1c1c 55%, #0a0a0a 100%);
+    box-shadow: 0 50px 70px -40px rgba(10,10,10,.75), 0 30px 60px -30px rgba(252,143,43,.55);
   }
   .plan.featured .price .cur, .plan.featured .price .per { color: rgba(255,255,255,.75); }
   .plan.featured .price .val, .plan.featured .price .cents, .plan.featured .p-name { color: #fff; }
@@ -250,9 +252,9 @@
     position: relative; overflow: hidden; text-align: center;
     border-radius: 40px; padding: clamp(64px, 9vw, 112px) 24px;
     background:
-      radial-gradient(500px 320px at 15% 110%, rgba(71,211,152,.6), transparent 70%),
-      radial-gradient(520px 340px at 90% -10%, rgba(15,163,110,.7), transparent 70%),
-      linear-gradient(160deg, #065f46, #06251d);
+      radial-gradient(500px 320px at 15% 110%, rgba(252,143,43,.6), transparent 70%),
+      radial-gradient(520px 340px at 90% -10%, rgba(252,143,43,.7), transparent 70%),
+      linear-gradient(160deg, #0a0a0a, #0a0a0a);
     color: #fff;
   }
   .final-card .display { color: #fff; font-size: clamp(42px, 7vw, 88px); max-width: 14ch; margin: 0 auto; }
@@ -265,8 +267,6 @@
   /* ---------- Footer ---------- */
   footer { margin-top: clamp(88px, 11vw, 140px); background: var(--forest-950); color: rgba(255,255,255,.7); padding: 72px 0 32px; }
   .foot-top { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 48px; }
-  footer .brand .muito { color: #fff; }
-  footer .brand .mais { color: var(--green-300); }
   .foot-tagline { margin-top: 18px; font-size: 26px; line-height: 1.2; letter-spacing: -0.03em; font-weight: 600; color: #fff; max-width: 360px; }
   .foot-tagline span { color: var(--green-300); }
   footer h4 { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.45); margin-bottom: 16px; }
@@ -274,7 +274,7 @@
   footer ul a { font-size: 15px; color: rgba(255,255,255,.8); }
   footer ul a:hover { color: var(--green-300); }
   .foot-bottom { margin-top: 64px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.1); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13.5px; color: rgba(255,255,255,.5); }
-  .wordmark { margin-top: 56px; font-size: clamp(64px, 17vw, 240px); line-height: .8; font-weight: 800; letter-spacing: -0.06em; color: rgba(255,255,255,.05); white-space: nowrap; user-select: none; overflow: hidden; }
+  .wordmark { width: min(100%, 860px); aspect-ratio: 841 / 191; margin-top: 56px; background: rgba(255,255,255,.07); -webkit-mask: url(../brand/logo-escuro.svg) center / contain no-repeat; mask: url(../brand/logo-escuro.svg) center / contain no-repeat; }
 
   /* ---------- Âncora: voltar ao topo ---------- */
   .to-top {
@@ -282,7 +282,7 @@
     width: 52px; height: 52px; border-radius: 50%; border: 0;
     display: grid; place-items: center;
     background: var(--forest-950); color: var(--green-300);
-    box-shadow: 0 0 0 1px rgba(71,211,152,.25), 0 16px 32px -14px rgba(6,37,29,.6);
+    box-shadow: 0 0 0 1px rgba(252,201,43,.25), 0 16px 32px -14px rgba(10,10,10,.6);
     opacity: 0; visibility: hidden; transform: translateY(12px) scale(.9);
     transition: opacity .3s ease, transform .3s ease, visibility .3s, background-color .2s ease;
   }
@@ -323,7 +323,7 @@
   .edge-blur {
     position: fixed; top: 0; left: 0; right: 0; height: 120px; z-index: 40; pointer-events: none;
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    background: linear-gradient(rgba(248,250,249,.75), rgba(248,250,249,0));
+    background: linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,0));
     -webkit-mask-image: linear-gradient(#000 35%, transparent);
             mask-image: linear-gradient(#000 35%, transparent);
     opacity: 0; transition: opacity .3s ease;

@@ -1,7 +1,9 @@
-// Muito Mais — painel da empresa (mesmas áreas do painel original, com dados de exemplo)
+// Trokado — painel da empresa (mesmas áreas do painel original, com dados de exemplo)
 (() => {
   const $ = id => document.getElementById(id);
   const icon = (n, s = '') => `<svg class="ic"${s ? ` style="${s}"` : ''}><use href="#i-${n}"/></svg>`;
+  // mascote: decorativo, por isso o alt vazio
+  const bird = (n, c = '') => `<img class="bird ${c}" src="assets/mascote/${n}.webp" alt="" decoding="async">`;
   const brl = v => (v < 0 ? '− ' : '') + 'R$ ' + Math.abs(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const num = (v, d = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -156,13 +158,13 @@
   $('shClose').addEventListener('click', closeSheet);
   sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); setMenu(false); } });
-  const sheetHead = (tone, ic, kicker, title, sub) => `<span class="sh-ic">${icon(ic)}</span><p class="sh-kicker">${kicker}</p><h2 class="sh-title" id="shTitle">${title}</h2>${sub ? `<p class="sh-sub">${sub}</p>` : ''}`;
+  const sheetHead = (tone, ic, kicker, title, sub, b) => `${b ? bird(b, 'sh-bird') : `<span class="sh-ic">${icon(ic)}</span>`}<p class="sh-kicker">${kicker}</p><h2 class="sh-title" id="shTitle">${title}</h2>${sub ? `<p class="sh-sub">${sub}</p>` : ''}`;
   const pill = (t, k = '') => `<span class="pill ${k}">${t}</span>`;
   const head = (title, sub, acts = '') => `<div class="page-head"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
   const sel = (id, label, opts, val) => `<label class="field"><span>${label}</span><select class="ctl" id="${id}">${opts.map(([v, t]) => `<option value="${v}" ${v === val ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
 
   // gráfico de barras (SVG) com linha opcional
-  const barChart = (vals, labels, { line, color = '#0fa36e', line2 = '#e0a100', stack, w = 600 } = {}) => {
+  const barChart = (vals, labels, { line, color = '#fc8f2b', line2 = '#e0a100', stack, w = 600 } = {}) => {
     const W = w, H = 220, P = { l: 8, r: 8, t: 10, b: 24 };
     const n = vals.length, iw = W - P.l - P.r, ih = H - P.t - P.b, bw = iw / n;
     const max = Math.max(...vals.map((v, i) => v + (stack ? stack[i] : 0)), 1);
@@ -171,7 +173,7 @@
     vals.forEach((v, i) => {
       const h = ih * v / max, x = P.l + i * bw + bw * .18, w = bw * .64;
       s += `<rect x="${x}" y="${P.t + ih - h}" width="${w}" height="${h}" rx="${Math.min(4, w / 3)}" fill="${color}" opacity=".9"><title>${labels[i]}: ${num(v, 0)}</title></rect>`;
-      if (stack) { const h2 = ih * stack[i] / max; s += `<rect x="${x}" y="${P.t + ih - h - h2}" width="${w}" height="${h2}" rx="${Math.min(4, w / 3)}" fill="#47d398" opacity=".55"><title>${labels[i]}: ${stack[i]}</title></rect>`; }
+      if (stack) { const h2 = ih * stack[i] / max; s += `<rect x="${x}" y="${P.t + ih - h - h2}" width="${w}" height="${h2}" rx="${Math.min(4, w / 3)}" fill="#0a0a0a"><title>${labels[i]}: ${stack[i]}</title></rect>`; }
       const every = Math.ceil(n / 10);
       if (i % every === 0) s += `<text class="ax" x="${P.l + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle">${labels[i]}</text>`;
     });
@@ -193,7 +195,7 @@
   const donut = parts => {
     const total = parts.reduce((a, p) => a + p[1], 0) || 1; let acc = 0; const R = 54, C = 2 * Math.PI * R;
     const arcs = parts.map(([, v, c]) => { const len = C * v / total; const a = `<circle cx="75" cy="75" r="${R}" fill="none" stroke="${c}" stroke-width="20" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-acc}" transform="rotate(-90 75 75)"/>`; acc += len; return a; }).join('');
-    return `<svg class="donut" viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="${R}" fill="none" stroke="#eef3f1" stroke-width="20"/>${arcs}</svg>`;
+    return `<svg class="donut" viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="${R}" fill="none" stroke="#f1f1f1" stroke-width="20"/>${arcs}</svg>`;
   };
 
   // ================= telas =================
@@ -205,7 +207,7 @@
     const f = PERIOD[DASH.period][1], uf = DASH.unit === 'all' ? 1 : { u1: .46, u2: .33, u3: .21 }[DASH.unit];
     const k = f * uf;
     const kpis = [
-      ['Faturamento no MuitoMais', brl(18420.5 * k), 12.4, true],
+      ['Faturamento no Trokado', brl(18420.5 * k), 12.4, true],
       ['Cashback concedido', brl(1842.05 * k), 9.8], ['Cashback utilizado', brl(612.3 * k), 21.5], ['Cashback pendente', brl(486.2 * k), -4.1],
       ['Clientes ativos', num(Math.round(184 * k) || 1), 6.2], ['Novos clientes', num(Math.round(52 * k) || 1), 18.0], ['Clientes recorrentes', num(Math.round(132 * k)), 3.4],
       ['Taxa de resgate', num(33.2, 1) + '%', 2.1], ['Ticket médio', brl(124.8 * (DASH.unit === 'u3' ? 1.12 : 1)), 14.2], ['Frequência média', num(9.4, 1) + ' dias', -6.0],
@@ -214,8 +216,9 @@
     const n = { today: 12, '7d': 7, '30d': 30, '90d': 13, custom: 30 }[DASH.period];
     const labels = Array.from({ length: n }, (_, i) => DASH.period === 'today' ? (10 + i) + 'h' : DASH.period === '90d' ? 'S' + (i + 1) : fmtD(addDays(today, i - n + 1)).slice(0, 5));
     seed = 7 + n + (DASH.unit.length * 3);
-    const sales = labels.map(() => Math.round((400 + rnd() * 900) * uf * (DASH.period === '90d' ? 7 : DASH.period === 'today' ? .12 : 1)));
-    const cash = sales.map(v => v * .1);
+    const total = 18420.5 * k, base = labels.map(() => 400 + rnd() * 900), soma = base.reduce((a, b) => a + b, 0);
+    const sales = base.map(v => v / soma * total); // as barras somam o faturamento do período
+    const share = labels.map(() => rnd());
     const novos = labels.map(() => Math.round(rnd() * 4 * uf * (DASH.period === '90d' ? 5 : 1)));
     const recs = labels.map(() => Math.round(rnd() * 7 * uf * (DASH.period === '90d' ? 5 : 1)));
     const prods = [['Chopp 300ml', 171, 98, 1197], ['Risoto de cogumelos', 88, 80, 5104], ['Pizza margherita', 76, 61, 4332], ['Água sem gás', 70, 52, 420], ['Massa da casa', 64, 60, 3648], ['Refrigerante lata', 59, 44, 413], ['Pastel de queijo', 51, 30, 918], ['Petit gâteau', 43, 41, 1290], ['Caipirinha', 39, 28, 936], ['Salada da casa', 27, 25, 1053]]
@@ -227,91 +230,98 @@
     const K = Object.fromEntries(kpis.map(([l, v, d]) => [l, { v, d }]));
     const delta = d => `<em class="dl ${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${num(Math.abs(d), 1)}%</em>`;
     const stat = l => `<div class="st"><small>${l}</small><b>${K[l].v}</b>${delta(K[l].d)}</div>`;
-    // linha de vendas do herói (área suave)
-    const spark = (() => {
-      const W = 600, H = 90, max = Math.max(...sales, 1), min = Math.min(...sales), st = W / Math.max(sales.length - 1, 1);
-      const pts = sales.map((v, i) => [i * st, H - 8 - (H - 16) * (v - min) / Math.max(max - min, 1)]);
-      const d = pts.map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1)).join(' ');
-      return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="spG" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#47d398" stop-opacity=".35"/><stop offset="1" stop-color="#47d398" stop-opacity="0"/></linearGradient></defs><path d="${d} L${W} ${H} L0 ${H} Z" fill="url(#spG)"/><path d="${d}" fill="none" stroke="#47d398" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
-    })();
-    const pend = CUPONS.filter(c => c.sit === 'PENDENTE').length, riskOpen = RISKS.filter(r => r.st === 'open').length, noA1 = UNITS.filter(u => u.on && !u.a1);
-    const alerts = [
-      atRisk.length && ['alert', 'warn', `${atRisk.length} clientes em risco`, 'Recorrentes que passaram do intervalo habitual.', '#clientes'],
-      riskOpen && ['shield', 'err', `${riskOpen} alertas de risco abertos`, 'Revise antes de liberar o cashback.', '#risco'],
-      pend && ['receipt', 'info', `${pend} cupom aguardando a SEFAZ`, 'Nova tentativa automática em andamento.', '#cupons'],
-      noA1.length && ['key', 'warn', `${noA1.map(u => u.n).join(', ')} sem certificado A1`, 'Sem ele os cupons dessa unidade não são confirmados.', '#unidades']
-    ].filter(Boolean);
+    const riskOpen = RISKS.filter(r => r.st === 'open').length;
     const resg = 612.3 / 1842.05 * 100;
     const hora = today.getHours(), oi = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
+    // ---- números do topo: valor, variação e período anterior ----
+    const kc = (l, raw, d, fmt, ic, hl) => `<section class="kc${hl ? ' hl' : ''}"><div class="kc-t"><small>${l}</small><span class="kc-ic">${icon(ic)}</span></div>
+      <p class="kc-v"><strong>${fmt(raw)}</strong>${delta(d)}</p><p class="kc-p">Período anterior: <b>${fmt(raw / (1 + d / 100))}</b></p></section>`;
+    const int = v => num(Math.round(v) || 1, 0);
+    // ---- desempenho: barras em HTML, com destaque e balão ----
+    const perf = (() => {
+      const size = DASH.period === '30d' ? 3 : 1, G = [];
+      for (let i = 0; i < n; i += size) {
+        const v = sales.slice(i, i + size).reduce((a, b) => a + b, 0), end = Math.min(i + size, n) - 1;
+        G.push({ l: labels[i], full: size > 1 ? `${labels[i]} a ${labels[end]}` : DASH.period === '90d' ? 'Semana ' + (i + 1) : labels[i], v, r: v * (.42 + .3 * share[i]) });
+      }
+      const top = Math.max(...G.map(g => g.v), 1), raw = top / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(x => x * mag).find(x => x >= raw), max = step * 4;
+      const best = G.findIndex(g => g.v === top), short = v => v >= 1000 ? num(v / 1000, v % 1000 ? 1 : 0) + 'k' : num(v, 0);
+      return `<div class="pf" id="perf"><div class="pf-y" aria-hidden="true">${[4, 3, 2, 1, 0].map(i => `<span>${short(step * i)}</span>`).join('')}</div>
+        <div class="pf-plot">${G.map((g, i) => `<button type="button" class="pf-col${i === best ? ' on' : ''}${i < G.length * .25 ? ' tl' : i >= G.length * .75 ? ' tr' : ''}" aria-label="${g.full}: vendas ${brl(g.v)}, de clientes recorrentes ${brl(g.r)}, cashback ${brl(g.v * .1)}">
+          <span class="pf-area"><i class="pf-bar" style="--h:${(g.v / max * 100).toFixed(1)}%"><i style="--h:${(g.r / g.v * 100).toFixed(1)}%"></i></i>
+          <span class="pf-tip" style="--b:${(g.v / max * 100).toFixed(1)}%"><b>${g.full}</b><span><i></i>Vendas<em>${brl(g.v)}</em></span><span><i class="k"></i>De recorrentes<em>${brl(g.r)}</em></span><span><i class="g"></i>Cashback<em>${brl(g.v * .1)}</em></span></span></span>
+          <span class="pf-x">${g.l}</span></button>`).join('')}</div></div>`;
+    })();
+    // ---- medidor em arco ----
+    const gauge = (() => {
+      const N = 13, on = resg / 100 * N, p = (r, a) => `${(120 + r * Math.cos(a)).toFixed(2)} ${(116 - r * Math.sin(a)).toFixed(2)}`;
+      const segs = Array.from({ length: N }, (_, i) => {
+        const w = Math.PI / N, a = Math.PI - i * w - .046, b = Math.PI - (i + 1) * w + .046, t = Math.min(i / Math.max(on - 1, 1), 1);
+        const fill = i < Math.floor(on) ? `rgb(252,${Math.round(143 + 58 * t)},43)` : i < on ? '#ffe29a' : '#eeeeee';
+        return `<path d="M${p(106, a)} A106 106 0 0 1 ${p(106, b)} L${p(66, b)} A66 66 0 0 0 ${p(66, a)} Z" fill="${fill}" stroke="${fill}" stroke-width="5" stroke-linejoin="round"/>`;
+      }).join('');
+      return `<div class="gg"><svg viewBox="0 0 240 124" aria-hidden="true">${segs}</svg><div class="gg-c"><b>${num(resg, 1)}%</b><small>Taxa de resgate</small></div></div>`;
+    })();
+    const opt = (list, cur) => list.map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`).join('');
     return `
       <div class="dash-head">
-        <div><p class="hello">${oi}, Ana</p><h1>Visão geral</h1><p class="sub">${esc(COMPANY.fant)} · ${DASH.unit === 'all' ? 'todas as unidades' : unitName(DASH.unit)} · NFC-e verificadas</p></div>
+        <div><h1>Visão geral</h1><p class="sub">${oi}! Este é o resumo de vendas e cashback de ${esc(COMPANY.fant)}.</p></div>
         <div class="dash-ctl">
-          <div class="seg" role="group" aria-label="Período">${Object.entries(PERIOD).filter(([v]) => v !== 'custom').map(([v, [t]]) => `<button type="button" data-period="${v}" aria-pressed="${DASH.period === v}">${t}</button>`).join('')}</div>
-          <label class="unit-pick">${icon('store')}<select id="fUnit" aria-label="Unidade">${[['all', 'Todas as unidades'], ...UNITS.map(u => [u.id, u.n])].map(([v, t]) => `<option value="${v}" ${v === DASH.unit ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+          <label class="pick"><select id="fPeriod" aria-label="Período">${opt(Object.entries(PERIOD).filter(([v]) => v !== 'custom').map(([v, [t]]) => [v, t]), DASH.period)}</select></label>
+          <label class="pick"><select id="fUnit" aria-label="Unidade">${opt([['all', 'Todas as unidades'], ...UNITS.map(u => [u.id, u.n])], DASH.unit)}</select></label>
+          <button type="button" class="pick-btn" id="dashCsv">${icon('file')}Exportar</button>
         </div>
       </div>
 
-      <div class="board">
-        <div class="board-main">
-          <div class="board-top">
-            <section class="mm-card" aria-label="Faturamento no Muito Mais">
-              <div class="mc-row"><img src="brand/icon.svg" width="40" height="36" alt=""><span class="mc-tag">${PERIOD[DASH.period][0]}</span></div>
-              <small>Faturamento no Muito Mais</small>
-              <strong>${K['Faturamento no MuitoMais'].v}</strong>
-              <div class="mc-row mc-foot"><div><small>${esc(PROGRAM.name)} · ${PROGRAM.pct}%</small><b>${esc(COMPANY.fant)}</b></div>${delta(K['Faturamento no MuitoMais'].d)}</div>
-              ${spark}
-            </section>
-            <div class="tiles">
-              <a class="tile" href="#caixa"><span class="tile-more" aria-hidden="true">⋮</span><svg class="tile-ic"><use href="#i-scan"/></svg><b>Validar cashback no caixa</b></a>
-              <a class="tile" href="#missoes"><span class="tile-more" aria-hidden="true">⋮</span><svg class="tile-ic"><use href="#i-target"/></svg><b>Missões e campanhas</b></a>
-            </div>
-          </div>
-          <div class="ops-head"><h2>Últimas transações</h2><a href="#transacoes">Ver todas ${icon('chev')}</a></div>
-          <div class="ops">${TX.slice(0, 5).map((t, i) => { const c = CLIENTS.find(x => x.n === t.c); return `<a class="op" href="${c ? '#clientes/' + c.id : '#transacoes'}"><span class="op-av" style="--h:${[152, 28, 200, 340, 45][i]}">${initials(t.c)}</span><span class="op-n"><b>${esc(t.c)}</b><small>${esc(t.desc)} · ${unitName(t.u)}</small></span><span class="op-dt">${t.dt.replace(', ', ' · ')}</span><span class="op-v ${t.v < 0 ? 'neg' : ''}">${t.v < 0 ? '' : '+'}${brl(t.v)}</span><span class="op-more" aria-hidden="true">⋮</span></a>`; }).join('')}</div>
-        </div>
-
-        <aside class="board-side">
-          <section class="ring-card">
-            <div class="ring">${(() => { const R = 64, C = 2 * Math.PI * R, p = resg / 100; return `<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="${R}" fill="none" stroke="#e3efe9" stroke-width="14"/><circle class="ring-arc" cx="80" cy="80" r="${R}" fill="none" stroke="url(#rgG)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C * p} ${C}" transform="rotate(-90 80 80)"/><defs><linearGradient id="rgG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#47d398"/><stop offset="1" stop-color="#0fa36e"/></linearGradient></defs></svg>`; })()}
-              <div class="ring-c"><small>Cashback concedido</small><b>${K['Cashback concedido'].v}</b></div></div>
-            <div class="ring-kv"><div><small>Utilizado</small><b>${K['Cashback utilizado'].v}</b></div><div><small>Pendente</small><b>${K['Cashback pendente'].v}</b></div></div>
-            <a class="soft t-mint" href="#missoes"><span><small>Missões ativas</small><b>${brl(act.reduce((a, m) => a + m.extra, 0))} extra</b></span><em>${act.reduce((a, m) => a + m.done, 0)} conclusões</em></a>
-            <a class="soft t-rose" href="#risco"><span><small>Alertas de risco</small><b>${riskOpen} abertos</b></span><em>revisar</em></a>
-            <a class="soft t-sand" href="#clientes"><span><small>Clientes em risco</small><b>${atRisk.length} clientes</b></span><em>sem voltar</em></a>
-          </section>
-          <a class="promo" href="#missoes">
-            <span class="promo-tx"><b>Traga clientes de volta</b><small>Crie uma missão com cashback extra para quem sumiu.</small></span>
-            <svg class="promo-art" viewBox="0 0 140 120" aria-hidden="true"><ellipse cx="34" cy="22" rx="16" ry="9" fill="#fff" opacity=".8"/><ellipse cx="118" cy="104" rx="14" ry="8" fill="#fff" opacity=".7"/><rect x="38" y="52" width="68" height="52" rx="10" fill="#0fa36e"/><rect x="32" y="40" width="80" height="18" rx="8" fill="#47d398"/><rect x="66" y="40" width="12" height="64" fill="#fff" opacity=".85"/><path d="M72 40c-6-14-26-16-24-4 1 6 14 6 24 4zm0 0c6-14 26-16 24-4-1 6-14 6-24 4z" fill="none" stroke="#065f46" stroke-width="5" stroke-linejoin="round"/><circle cx="114" cy="40" r="11" fill="#ffd166"/><text x="114" y="45" text-anchor="middle" font-size="13" font-weight="800" fill="#8a5a00" font-family="Plus Jakarta Sans, sans-serif">$</text><circle cx="24" cy="78" r="8" fill="#ffd166"/></svg>
-          </a>
-        </aside>
+      <div class="kcs">
+        ${kc('Faturamento no Trokado', total, 12.4, brl, 'card', true)}
+        ${kc('Clientes novos', 52 * k, 18.0, int, 'users')}
+        ${kc('Clientes recorrentes', 132 * k, 3.4, int, 'refresh')}
+        ${kc('Cashback concedido', 1842.05 * k, 9.8, brl, 'percent')}
       </div>
+
+      <div class="duo">
+        <section class="card"><div class="card-head"><div><h2>Desempenho das vendas</h2></div><div class="legend lg-top"><span><i style="--c:#dedede"></i>Vendas</span><span><i style="--c:#b9b9b9"></i>De clientes recorrentes</span></div></div>${perf}</section>
+        <section class="card gg-card"><div class="card-head"><div><h2>Uso do cashback</h2></div><a class="more" href="#cashback" aria-label="Ver regras do cashback">${icon('chev')}</a></div>
+          ${gauge}
+          <div class="gg-kv"><div><small>Utilizado</small><b>${K['Cashback utilizado'].v}</b>${delta(K['Cashback utilizado'].d)}</div><div><small>Pendente</small><b>${K['Cashback pendente'].v}</b>${delta(K['Cashback pendente'].d)}</div></div>
+        </section>
+      </div>
+
+      <section class="card tx-card"><div class="card-head"><div><h2>Últimas transações</h2></div>
+        <div class="tx-ctl"><label class="tx-q">${icon('search')}<input id="txQ" type="search" placeholder="Buscar cliente" aria-label="Buscar nas últimas transações"></label>
+          <label class="pick"><select id="txSort" aria-label="Ordenar transações">${opt([['data', 'Mais recentes'], ['maior', 'Maior valor'], ['menor', 'Menor valor']], 'data')}</select></label></div></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Cliente</th><th>Data</th><th>Unidade</th><th>Mesa</th><th>Tipo</th><th>Status</th><th class="num">Valor</th></tr></thead><tbody id="txBody"></tbody></table></div>
+        <a class="tx-all" href="#transacoes">Ver todas as transações ${icon('chev')}</a>
+      </section>
+
+      <div class="softs">
+        <a class="soft t-mint" href="#missoes"><span><small>Missões ativas</small><b>${brl(act.reduce((a, m) => a + m.extra, 0))} extra</b></span><em>${act.reduce((a, m) => a + m.done, 0)} conclusões</em></a>
+        <a class="soft t-rose" href="#risco"><span><small>Alertas de risco</small><b>${riskOpen} abertos</b></span><em>revisar</em></a>
+        <a class="soft t-sand" href="#clientes"><span><small>Clientes em risco</small><b>${atRisk.length} clientes</b></span><em>sem voltar</em></a>
+      </div>
+
+      <a class="bb" href="#missoes"><span class="bb-tx"><b>Traga clientes de volta</b><small>${atRisk.length} clientes pararam de vir. Crie uma missão com cashback extra para eles.</small><em>Criar missão ${icon('chev')}</em></span>${bird('voo-moeda')}</a>
 
       <div class="sec-title"><h2>Indicadores</h2></div>
       <div class="kgroups">
-        <section class="card kg"><div class="kg-head"><span class="kg-ic">${icon('percent')}</span><h2>Cashback</h2></div>
-          <div class="kg-stats">${stat('Cashback utilizado')}${stat('Cashback pendente')}</div>
-          <div class="meter"><div class="meter-top"><span>Taxa de resgate</span><b>${num(resg, 1)}%</b></div><span class="bar"><i style="--w:${resg}%"></i></span><small>Do cashback concedido, quanto já voltou como compra.</small></div></section>
         <section class="card kg"><div class="kg-head"><span class="kg-ic">${icon('users')}</span><h2>Clientes</h2></div>
-          <div class="kg-stats">${stat('Novos clientes')}${stat('Clientes recorrentes')}</div>
-          <div class="meter"><div class="meter-top"><span>Frequência média</span><b>${K['Frequência média'].v}</b></div><span class="bar"><i style="--w:${Math.round(132 / 184 * 100)}%"></i></span><small>${Math.round(132 / 184 * 100)}% dos clientes ativos já voltaram.</small></div></section>
+          <div class="kg-stats">${stat('Clientes ativos')}${stat('Frequência média')}</div>
+          <div class="meter"><div class="meter-top"><span>Clientes que já voltaram</span><b>${Math.round(132 / 184 * 100)}%</b></div><span class="bar"><i style="--w:${Math.round(132 / 184 * 100)}%"></i></span><small>Entre os clientes ativos no período.</small></div></section>
         <section class="card kg"><div class="kg-head"><span class="kg-ic">${icon('receipt')}</span><h2>Operação</h2></div>
-          <div class="kg-stats">${stat('NFC-e processadas')}${stat('Mesas confirmadas')}</div>
+          <div class="kg-stats kg-3">${stat('Ticket médio')}${stat('NFC-e processadas')}${stat('Mesas confirmadas')}</div>
           <div class="meter"><div class="meter-top"><span>Cupons confirmados</span><b>${num(CUPONS.filter(c => c.sit === 'VALIDADO').length / CUPONS.length * 100, 0)}%</b></div><span class="bar"><i style="--w:${CUPONS.filter(c => c.sit === 'VALIDADO').length / CUPONS.length * 100}%"></i></span><small>Confirmados pela SEFAZ entre os cupons recebidos.</small></div></section>
       </div>
 
       <div class="sec-title"><h2>Análises</h2></div>
       <div class="grid-2">
-        <div class="card span-2"><div class="card-head"><div><h2>Vendas e cashback</h2><p>Evolução das vendas verificadas nesta empresa. A linha mostra o cashback, em escala própria.</p></div></div>
-          ${barChart(sales, labels, { line: cash, w: 1100 })}
-          <div class="legend"><span><i style="--c:#0fa36e"></i>Vendas</span><span><i style="--c:#e0a100"></i>Cashback</span></div></div>
         <div class="card"><div class="card-head"><div><h2>Clientes novos x recorrentes</h2><p>Novo: primeira compra nesta empresa no período. Recorrente: já comprava aqui antes.</p></div></div>
-          ${barChart(novos, labels, { stack: recs, color: '#065f46' })}
-          <div class="legend"><span><i style="--c:#065f46"></i>Novos</span><span><i style="--c:#9fe3c4"></i>Recorrentes</span></div></div>
+          ${barChart(novos, labels, { stack: recs, color: '#fc8f2b' })}
+          <div class="legend"><span><i style="--c:#fc8f2b"></i>Novos</span><span><i style="--c:#0a0a0a"></i>Recorrentes</span></div></div>
         <div class="card"><div class="card-head"><div><h2>Tempo para o cliente retornar</h2><p>Intervalo entre visitas seguidas nesta empresa, quando a volta cai no período.</p></div></div>
           ${hbars([['Até 7 dias', Math.round(46 * k) || 2], ['8–15 dias', Math.round(31 * k)], ['16–30 dias', Math.round(18 * k)], ['31–60 dias', Math.round(7 * k)], ['Mais de 60 dias', Math.round(3 * k)]])}</div>
         <div class="card"><div class="card-head"><div><h2>Cashback gerado x utilizado</h2><p>Quanto do cashback concedido voltou como uso. Pendente não é perda.</p></div></div>
-          <div class="donut-wrap">${donut([['Utilizado', 612.3, '#0fa36e'], ['Disponível', 743.55, '#47d398'], ['Pendente', 486.2, '#e0a100']])}
+          <div class="donut-wrap">${donut([['Utilizado', 612.3, '#fc8f2b'], ['Disponível', 743.55, '#0a0a0a'], ['Pendente', 486.2, '#fcc92b']])}
           <div class="donut-legend"><span><i class="pill ok">Utilizado</i><b>${brl(612.3 * k)}</b></span><span><i class="pill">Disponível</i><b>${brl(743.55 * k)}</b></span><span><i class="pill warn">Pendente</i><b>${brl(486.2 * k)}</b></span></div></div></div>
         <div class="card"><div class="card-head"><div><h2>Quando os clientes compram</h2><p>Dia da semana das NFC-e verificadas nesta empresa.</p></div></div>
           ${vbars([['Dom', 38], ['Seg', 12], ['Ter', 41], ['Qua', 33], ['Qui', 47], ['Sex', 96], ['Sáb', 88]].map(([d, v]) => [d, Math.round(v * k)]))}</div>
@@ -326,10 +336,30 @@
       </div>
 
       <div class="sec-title"><h2>Clientes que precisam de atenção</h2></div>
-      <div class="card">${atRisk.map(c => `<a class="item" href="#clientes/${c.id}" style="display:flex"><span class="item-ic" style="background:#fff6e0;color:#8a5a00;border-color:#f6e3b8">${icon('alert')}</span><div class="item-body"><b>${esc(c.n)}</b><p>Em risco · Recorrente sem comprar acima do intervalo habitual nesta empresa.</p></div>${icon('chev')}</a>`).join('') || '<p class="empty">Nenhum cliente em risco.</p>'}</div>`;
+      <div class="card">${atRisk.map(c => `<a class="item" href="#clientes/${c.id}" style="display:flex"><span class="item-ic" style="background:#fff5d9;color:#8a5a00;border-color:#f6e3b8">${icon('alert')}</span><div class="item-body"><b>${esc(c.n)}</b><p>Em risco · Recorrente sem comprar acima do intervalo habitual nesta empresa.</p></div>${icon('chev')}</a>`).join('') || '<p class="empty">Nenhum cliente em risco.</p>'}</div>`;
   };
   V.painel.bind = () => {
-    document.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { DASH.period = b.dataset.period; render(); }));
+    $('fPeriod').addEventListener('change', e => { DASH.period = e.target.value; render(true); $('fPeriod').focus(); });
+    // gráfico: passar o mouse, tocar ou usar o teclado destaca a barra
+    const cols = [...document.querySelectorAll('#perf .pf-col')], pickCol = c => cols.forEach(x => x.classList.toggle('on', x === c));
+    cols.forEach(c => ['pointerenter', 'focus', 'click'].forEach(ev => c.addEventListener(ev, () => pickCol(c))));
+    // últimas transações: busca e ordem
+    const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const listTx = () => {
+      const q = norm($('txQ').value.trim()), o = $('txSort').value;
+      const rows = TX.filter(t => (DASH.unit === 'all' || t.u === DASH.unit) && norm(t.c).includes(q)).sort((a, z) => o === 'maior' ? z.v - a.v : o === 'menor' ? a.v - z.v : tsOf(z.dt) - tsOf(a.dt)).slice(0, 6);
+      $('txBody').innerHTML = rows.map(t => { const c = CLIENTS.find(x => x.n === t.c); return `<tr><td><a class="tx-c" href="${c ? '#clientes/' + c.id : '#transacoes'}"><i>${initials(t.c)}</i><b>${esc(t.c)}</b></a></td><td>${t.dt.replace(', ', ' · ')}</td><td>${unitName(t.u)}</td><td>${t.mesa ? 'Mesa ' + esc(t.mesa) : '—'}</td><td>${esc(t.desc)}</td><td>${pill(t.st, t.st === 'Confirmado' ? 'ok' : 'warn')}</td><td class="num ${t.v < 0 ? 'val-neg' : 'val-pos'}">${t.v < 0 ? '' : '+ '}${brl(t.v)}</td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">Nenhuma transação encontrada.</td></tr>';
+    };
+    $('txQ').addEventListener('input', listTx); $('txSort').addEventListener('change', listTx); listTx();
+    // exportar: o que está na tela, em planilha
+    $('dashCsv').addEventListener('click', () => {
+      const txt = (el, s) => el.querySelector(s).textContent.trim();
+      const lines = [['Visão geral', $('fPeriod').selectedOptions[0].text, $('fUnit').selectedOptions[0].text], [], ['Indicador', 'Valor', 'Período anterior'], ...[...document.querySelectorAll('.kc')].map(c => [txt(c, 'small'), txt(c, 'strong'), txt(c, '.kc-p b')]),
+        [], ['Período', 'Vendas', 'De recorrentes', 'Cashback'], ...cols.map(c => [txt(c, '.pf-tip > b'), ...[...c.querySelectorAll('.pf-tip em')].map(e => e.textContent)])];
+      const csv = '\ufeff' + lines.map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'visao-geral-' + DASH.period + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      toast('Planilha baixada.');
+    });
     $('fUnit').addEventListener('change', e => { DASH.unit = e.target.value; render(); });
     $('fSort').addEventListener('change', e => { DASH.sort = e.target.value; render(); });
   };
@@ -354,7 +384,7 @@
       list.sort((a, b) => key(b) - key(a));
       const pages = Math.max(1, Math.ceil(list.length / PAGE)); CL.page = Math.min(CL.page, pages);
       const rows = list.slice((CL.page - 1) * PAGE, CL.page * PAGE);
-      $('clBody').innerHTML = rows.map(c => `<tr class="link" data-id="${c.id}"><td><a class="name" href="#clientes/${c.id}">${esc(c.n)}</a><small>****${c.d}</small></td><td>${c.last}</td><td class="num">${c.buys}</td><td class="num">${brl(c.ticket)}</td><td class="num">${brl(c.total)}</td><td class="num">${brl(c.cb)}</td><td>${c.freq ? num(c.freq, 1) + ' dias' : '—'}</td><td>${pill(...ST[c.st])}</td></tr>`).join('') || `<tr><td colspan="8"><p class="empty">Nenhum cliente encontrado.</p></td></tr>`;
+      $('clBody').innerHTML = rows.map(c => `<tr class="link" data-id="${c.id}"><td><a class="name" href="#clientes/${c.id}">${esc(c.n)}</a><small>****${c.d}</small></td><td>${c.last}</td><td class="num">${c.buys}</td><td class="num">${brl(c.ticket)}</td><td class="num">${brl(c.total)}</td><td class="num">${brl(c.cb)}</td><td>${c.freq ? num(c.freq, 1) + ' dias' : '—'}</td><td>${pill(...ST[c.st])}</td></tr>`).join('') || `<tr><td colspan="8"><p class="empty">${bird('procurando')}Nenhum cliente encontrado.</p></td></tr>`;
       $('clInfo').textContent = `Página ${CL.page} de ${pages} · ${list.length} ${list.length === 1 ? 'cliente' : 'clientes'}`;
       $('clPrev').disabled = CL.page <= 1; $('clNext').disabled = CL.page >= pages;
     };
@@ -470,7 +500,7 @@
     <div class="card" style="margin-top:14px">${rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Cliente</th><th>Mesa</th><th class="num">Compra</th><th class="num">Cashback usado</th><th class="num">Cashback gerado</th><th class="num">Voucher usado</th></tr></thead><tbody>
       ${rows.map(r => `<tr><td>${new Date(r.at).toLocaleString('pt-BR').slice(0, 17)}</td><td><b>${esc(r.cliente)}</b><small>${unitName(r.unidade)}</small></td><td>${r.mesa ? 'Mesa ' + esc(r.mesa) : '—'}</td><td class="num">${dash(r.compra)}</td><td class="num">${dash(r.cb)}</td><td class="num">${dash(r.gerado)}</td><td class="num">${dash(r.vch)}</td></tr>`).join('')}
       <tr class="rp-tot"><td colspan="3"><b>Total (${rows.length} ${rows.length === 1 ? 'uso' : 'usos'})</b></td><td class="num"><b>${brl(t.compra)}</b></td><td class="num"><b>${brl(t.cb)}</b></td><td class="num"><b>${brl(t.gerado)}</b></td><td class="num"><b>${brl(t.vch)}</b></td></tr>
-      </tbody></table></div><p class="muted" style="margin:12px 4px 2px;font-size:13px">Cashback gerado = valor da compra × ${PROGRAM.pct}% (regra atual do programa). A compra só aparece quando o caixa informa o valor na baixa.</p>` : '<p class="empty">Nenhum uso de cashback ou voucher neste período.</p>'}</div>`;
+      </tbody></table></div><p class="muted" style="margin:12px 4px 2px;font-size:13px">Cashback gerado = valor da compra × ${PROGRAM.pct}% (regra atual do programa). A compra só aparece quando o caixa informa o valor na baixa.</p>` : '<p class="empty">' + bird('procurando') + 'Nenhum uso de cashback ou voucher neste período.</p>'}</div>`;
   };
   V.relatorio.bind = () => {
     const set = (a, z) => { RP.from = a; RP.to = z; if (RP.from > RP.to) RP.to = RP.from; render(true); };
@@ -511,7 +541,7 @@
     <h2 class="ap-sec">Vouchers emitidos</h2>
     <div class="card">${L.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Série</th><th>Quem recebeu</th><th>Lojas</th><th class="num">Valor</th><th class="num">Saldo</th><th>Validade</th><th>Status</th></tr></thead><tbody>
     ${L.map(v => `<tr><td><b>${v.serial}</b><small>${v.origem === 'transferencia' ? 'Transferido por ' + esc(v.de || '') : v.origem === 'recorrencia' ? 'Envio automático' : 'Criado pela empresa'}</small></td><td><b style="font-weight:600">${v.owner ? esc(MMW.userName(v.owner)) : (v.pendCode ? 'Enviado por QR / código' : 'Ainda sem conta')}</b><small>${esc(v.owner ? MMW.userEmail(v.owner) : (v.pendCode ? v.pendCode : v.pendEmail))}</small></td><td>${esc(MMW.lojasTxt(v))}</td><td class="num">${brl(v.valor)}</td><td class="num">${brl(v.saldo)}</td><td>${MMW.fmt(v.validade)}</td><td>${vcPill(vcSt(v))}</td></tr>`).join('')}
-    </tbody></table></div>` : '<p class="empty">Nenhum voucher ainda. Toque em Criar voucher.</p>'}</div>
+    </tbody></table></div>` : '<p class="empty">' + bird('oi') + 'Nenhum voucher ainda. Toque em Criar voucher.</p>'}</div>
     <h2 class="ap-sec">Leituras de cashback no caixa</h2>
     <div class="card">${VOUCHERS.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Código</th><th>Cliente</th><th>Unidade</th><th class="num">Valor</th><th>Status</th><th>Data</th></tr></thead><tbody>${VOUCHERS.map(v => `<tr><td><b>${v.code}</b></td><td>${esc(v.c)}</td><td>${unitName(v.u)}</td><td class="num">${brl(v.v)}</td><td>${pill(v.st, v.st === 'Usado' ? 'ok' : v.st === 'Reservado' ? 'info' : '')}</td><td>${v.dt}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nenhuma leitura ainda.</p>'}</div>`;
   };
@@ -568,7 +598,7 @@
           <p style="margin-top:8px;color:var(--ink-deep);font-weight:600">${r.ruleTxt}</p>
           ${RF === 'open' ? `<label class="field risk-note"><span>Nota (obrigatória para confirmar risco)</span><input class="ctl" data-note="${r.id}" value="${esc(r.note)}" placeholder="Explique a decisão"></label>
           <div class="item-acts"><button class="btn btn-primary btn-sm" data-ract="approved">Aprovar</button><button class="btn btn-ghost btn-sm" data-ract="review">Manter em revisão</button><button class="btn btn-err btn-sm" data-ract="confirmed">Confirmar risco</button></div>` : (r.note ? `<p style="margin-top:6px">Nota: ${esc(r.note)}</p>` : '')}
-        </div></div>`).join('') || `<div class="card"><p class="empty">${RF === 'open' ? 'Nenhum alerta pendente.' : 'Nenhum alerta resolvido ainda.'}</p></div>`}`;
+        </div></div>`).join('') || `<div class="card"><p class="empty">${bird(RF === 'open' ? 'joinha' : 'relax')}${RF === 'open' ? 'Nenhum alerta pendente.' : 'Nenhum alerta resolvido ainda.'}</p></div>`}`;
   };
   V.risco.bind = () => {
     document.querySelectorAll('[data-rf]').forEach(b => b.addEventListener('click', () => { RF = b.dataset.rf; render(); }));
@@ -583,7 +613,7 @@
       toast({ approved: 'Alerta aprovado.', review: 'Mantido em revisão.', confirmed: 'Risco confirmado e registrado na auditoria.' }[a]);
     }));
   };
-  const updateRiskCount = () => { const n = RISKS.filter(r => r.st === 'open').length; $('riskCount').textContent = n; $('riskCount').hidden = !n; $('topDot').hidden = !n; };
+  const updateRiskCount = () => { const n = RISKS.filter(r => r.st === 'open').length; $('riskCount').textContent = n; $('riskCount').hidden = !n; $('topDot').hidden = !n; document.querySelectorAll('[data-risk]').forEach(e => { e.textContent = n; e.hidden = !n; }); };
   $('topSearch').addEventListener('submit', e => { e.preventDefault(); CL.q = $('topQ').value.trim(); CL.page = 1; if (location.hash === '#clientes') render(); else location.hash = '#clientes'; });
 
   // --- Cashback ---
@@ -734,7 +764,7 @@
   // acesso pronto para mandar para a pessoa
   const accessSheet = (s, pass, title) => {
     const link = new URL('entrar.html?tipo=loja', location.href).href;
-    const txt = `Seu acesso ao Muito Mais (${COMPANY.fant})\nEntrar: ${link}\nLogin: ${s.e}\nSenha: ${pass}`;
+    const txt = `Seu acesso ao Trokado (${COMPANY.fant})\nEntrar: ${link}\nLogin: ${s.e}\nSenha: ${pass}`;
     openSheet('ok', sheetHead('ok', 'check', 'Equipe', title, `${esc(s.n)} · ${s.r}`) + `
       <div class="sh-box"><div class="line"><span>Entrar em</span><b>entrar.html</b></div><div class="line"><span>Login</span><b>${esc(s.e)}</b></div><div class="line"><span>Senha</span><b class="pw" id="accPass">${esc(pass)}</b></div></div>
       <p class="sh-note">${icon('info')}<span>Mande o acesso para a pessoa. A senha aparece só agora.</span></p>
@@ -756,7 +786,7 @@
   };
 
   // --- Unidades ---
-  V.unidades = () => head('Unidades', 'Depois que o certificado A1 da unidade (ou do CNPJ compartilhado) estiver cadastrado, o Muito Mais consulta a SEFAZ para confirmar o cupom.', `<button class="btn btn-primary" id="unNew">${icon('plus')}Nova unidade</button>`) + `
+  V.unidades = () => head('Unidades', 'Depois que o certificado A1 da unidade (ou do CNPJ compartilhado) estiver cadastrado, o Trokado consulta a SEFAZ para confirmar o cupom.', `<button class="btn btn-primary" id="unNew">${icon('plus')}Nova unidade</button>`) + `
     <div class="grid-2">${UNITS.map(u => `<div class="item" style="margin:0" data-u="${u.id}"><span class="item-ic">${icon('store')}</span><div class="item-body"><b>${esc(u.n)}</b><p>${esc(u.rs)} · ${u.cnpj} · ${esc(u.city)}</p>
       <div class="meta">${pill(u.on ? 'Ativa' : 'Desativada', u.on ? 'ok' : '')}${u.a1 ? pill('A1 válido até ' + u.a1, 'info') : pill('Sem certificado A1', 'warn')}</div>
       <p style="margin-top:8px">${u.on ? (u.a1 ? 'Cashback ativo.' : 'Cashback ativo, mas os cupons ficam pendentes até o certificado ser cadastrado.') : 'Cupons desta unidade não geram cashback.'}</p>
@@ -773,7 +803,7 @@
       if (a === 'a1') openSheet('info', sheetHead('info', 'file', 'Certificado A1', esc(u.n), 'Envie o arquivo .pfx do certificado e a senha dele. Ele é usado só para consultar a SEFAZ.') + `
         <div class="sh-form"><label class="field"><span>Arquivo do certificado (.pfx)</span><input class="ctl" id="a1File" type="file" accept=".pfx,.p12" style="padding-top:9px"></label>
         <label class="field"><span>Senha do certificado</span><input class="ctl" id="a1Pass" type="password" autocomplete="off"></label></div>
-        <p class="sh-note">${icon('lock')}<span>O arquivo fica criptografado. Nem a equipe do Muito Mais vê a senha.</span></p>
+        <p class="sh-note">${icon('lock')}<span>O arquivo fica criptografado. Nem a equipe do Trokado vê a senha.</span></p>
         <div class="sh-actions"><button class="btn btn-primary" data-go="a1Save" data-id="${u.id}">Enviar certificado</button></div>`);
       if (a === 'toggle') { if (u.on) openSheet('warn', sheetHead('warn', 'alert', 'Unidades', 'Desativar ' + esc(u.n) + '?', 'Os cupons desta unidade deixam de gerar cashback.') + `<div class="sh-actions"><button class="btn btn-ghost" data-go="close">Cancelar</button><button class="btn btn-warn" data-go="unOff" data-id="${u.id}">Desativar</button></div>`); else { u.on = true; render(); toast(u.n + ' ativada.'); } }
     }));
@@ -858,7 +888,7 @@
       <h2 class="ap-sec">Baixas de hoje</h2>
       <div class="card">${lista.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Hora</th><th>Cliente</th><th>Mesa / quem deu baixa</th><th class="num">Cashback usado</th><th>Status</th></tr></thead><tbody>
         ${lista.map(r => `<tr><td>${hm(r.decidedAt)}</td><td><b>${esc(r.cliente)}</b><small>${r.code}</small></td><td>${r.mesa ? 'Mesa ' + esc(r.mesa) : '—'}<small>${esc(r.garcom)}</small></td><td class="num">${brl(r.aprovado)}</td><td>${pill('Usado', 'ok')}</td></tr>`).join('')}
-        </tbody></table></div>` : '<p class="empty">Nenhuma baixa hoje ainda.<br>Quando um voucher for lido, ele aparece aqui na hora.</p>'}</div>`;
+        </tbody></table></div>` : '<p class="empty">' + bird('relax') + 'Nenhuma baixa hoje ainda.<br>Quando um voucher for lido, ele aparece aqui na hora.</p>'}</div>`;
   };
 
   // demonstração: o "leitor" pega o último QR gerado no app do cliente neste navegador (cliente.html → Usar cashback)
@@ -896,7 +926,7 @@
       const raw = $('cxCode').value.trim(), m = raw.match(/VCH-[A-Z0-9]{4}/);
       if (needMesa()) return;
       const fail = (t, s) => openSheet('err', sheetHead('err', 'x', 'Não deu para dar baixa', t, s) + `<div class="sh-actions"><button class="btn btn-err" data-go="close">Entendi</button></div>`);
-      if (!m) return fail('Voucher não encontrado', 'O conteúdo lido não é um voucher do Muito Mais.');
+      if (!m) return fail('Voucher não encontrado', 'O conteúdo lido não é um voucher do Trokado.');
       const used = VOUCHERS.find(v => v.code === m[0]);
       if (used) { openSheet('warn', sheetHead('warn', 'alert', 'Aviso', 'Voucher já ' + used.st.toLowerCase(), `${used.code} · ${esc(used.c)} · ${brl(used.v)}`) + `<div class="sh-actions"><button class="btn btn-warn" data-go="close">Entendi</button></div>`); return; }
       // QR do cliente: MMV1:VCH-XXXX:cliente:valor[:vs=SERIE:un=LOJA] — com "vs" o pagamento é com voucher da carteira
@@ -1038,7 +1068,7 @@
   };
   const doFechar = m => {
     const b = billBox(m); fecharMesa(m);
-    openSheet('ok', sheetHead('ok', 'check', 'Conta fechada', 'Mesa ' + esc(mesaKey(m)) + ' fechada', b.pagar !== null ? 'Cobre ' + brl(b.pagar) + ' do cliente na maquininha ou no caixa.' : 'Pronto. A mesa está livre para a próxima conta.') + b.html + '<div class="sh-actions"><button class="btn btn-primary" data-go="close">Ok</button></div>');
+    openSheet('ok', sheetHead('ok', 'check', 'Conta fechada', 'Mesa ' + esc(mesaKey(m)) + ' fechada', b.pagar !== null ? 'Cobre ' + brl(b.pagar) + ' do cliente na maquininha ou no caixa.' : 'Pronto. A mesa está livre para a próxima conta.', 'joinha') + b.html + '<div class="sh-actions"><button class="btn btn-primary" data-go="close">Ok</button></div>');
     if (afterFechar) afterFechar();
   };
   let contaMesa = '';
@@ -1136,7 +1166,7 @@
       PLAN.current = PLAN.pick; PLAN.curUnits = pUnits();
       $('sidePlan').textContent = 'Plano ' + p.name;
       render(true);
-      openSheet('ok', sheetHead('ok', 'check', 'Tudo certo', 'Plano ' + p.name + ' ativo!', 'Os recursos já estão liberados.') + `<div class="sh-actions"><button class="btn btn-primary" data-go="close">Fechar</button></div>`);
+      openSheet('ok', sheetHead('ok', 'check', 'Tudo certo', 'Plano ' + p.name + ' ativo!', 'Os recursos já estão liberados.', 'festa') + `<div class="sh-actions"><button class="btn btn-primary" data-go="close">Fechar</button></div>`);
     }
     if (go === 'planCancel') { PLAN.current = null; $('sidePlan').textContent = 'Sem plano'; closeSheet(); render(true); toast('Assinatura cancelada.'); }
     if (go === 'rpCsv') return rpCsv();
@@ -1146,7 +1176,7 @@
     if (go === 'vcCreate') {
       const user = MMW.byEmail($('vcOwner').value), valor = parseMoney($('vcVal').value), data = $('vcDate').value;
       const bad = (el, m) => { $(el).classList.add('err'); $(el).focus(); toast(m); };
-      if (!user) return bad('vcOwner', 'Esse e-mail não tem cadastro no Muito Mais.');
+      if (!user) return bad('vcOwner', 'Esse e-mail não tem cadastro no Trokado.');
       if (!(valor > 0)) return bad('vcVal', 'Digite o valor do voucher.');
       if (!data || MMW.daysUntil(data) < 0) return bad('vcDate', 'A validade precisa ser de hoje em diante.');
       const alg = (document.querySelector('[name="vcLoja"]:checked') || {}).value === 'algumas';
@@ -1171,7 +1201,7 @@
       // grava a baixa (o app do cliente fica sabendo) e mostra no histórico e no relatório do dia
       fila.add({ id: 'ap' + Date.now(), code, cliente: nome, valor: v, mesa, garcom: GARCOM ? ME : 'No caixa', unidade: un, at: Date.now(), st: 'aprovado', aprovado: v, by: ME, decidedAt: Date.now(), fonte, voucher: fonte === 'voucher' ? b.dataset.vs : null, compra });
       if ($('cxCode')) $('cxCode').value = ''; $('cxHint').textContent = 'Toque em “Ler QR Code” e aponte para o celular do cliente';
-      openSheet('ok', sheetHead('ok', 'check', 'Baixa feita', brl(v) + (fonte === 'voucher' ? ' de voucher' : ' de cashback'), `${esc(nome)}${mesa ? ' · Mesa ' + esc(mesa) : ''} · ${code}`) + `<div class="sh-actions"><button class="btn btn-primary" data-go="close">Ok</button></div>`);
+      openSheet('ok', sheetHead('ok', 'check', 'Baixa feita', brl(v) + (fonte === 'voucher' ? ' de voucher' : ' de cashback'), `${esc(nome)}${mesa ? ' · Mesa ' + esc(mesa) : ''} · ${code}`, 'joinha') + `<div class="sh-actions"><button class="btn btn-primary" data-go="close">Ok</button></div>`);
     }
   }
 
@@ -1194,6 +1224,7 @@
   };
   function render(keepScroll) {
     const y = scrollY;
+    syncTop();
     $('view').innerHTML = `<section class="view on">${V[route.name](route.param)}</section>`;
     if (V[route.name].bind) V[route.name].bind(route.param);
     if (keepScroll) { $('view').firstElementChild.style.animation = 'none'; scrollTo(0, y); }
@@ -1205,15 +1236,36 @@
     route.name = name; route.param = param;
     const [grp, title] = ROUTES[name];
     $('crumbGrp').textContent = grp; $('crumb').textContent = name === 'cliente' ? (CLIENTS.find(c => c.id === param) || {}).n || 'Cliente' : title;
-    document.title = $('crumb').textContent + ' — Muito Mais';
+    document.title = $('crumb').textContent + ' — Trokado';
     const navKey = name === 'cliente' ? 'clientes' : name === 'plano' ? 'configuracoes/plano' : name;
     document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.querySelectorAll('.dd > button').forEach(b => { if (b.parentElement.querySelector('.dd-m [aria-current]')) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    openDd(null);
     $('topCaixa').hidden = name === 'caixa';
     closeSheet(); setMenu(false);
     render();
     if (changed) scrollTo(0, 0);
   };
   addEventListener('hashchange', go);
+
+  // menu do topo (computador): montado a partir do menu lateral, com os mesmos links e permissões
+  const MENU = [['Vendas', ['clientes', 'transacoes', 'relatorio', 'vouchers', 'cupons', 'risco']], ['Programa', ['cashback', 'missoes']], ['Caixa', ['caixa', 'baixas', 'conta', 'voucher']], ['Equipe', ['funcionarios', 'unidades']]];
+  const pode = a => GARCOM ? a.matches('.caixa, .vnav') : CAIXA ? a.matches('.caixa, [data-g], [data-c]') : true;
+  const lnk = k => { const a = document.querySelector(`.side-nav [data-nav="${k}"]`); return a && pode(a) ? a : null; };
+  const item = a => { const c = a.cloneNode(true); c.className = ''; c.querySelectorAll('[id]').forEach(e => { e.removeAttribute('id'); e.dataset.risk = ''; }); c.removeAttribute('id'); return c.outerHTML; };
+  const flat = (a, t) => `<a class="tn" href="${a.getAttribute('href')}" data-nav="${a.dataset.nav}">${t || a.textContent.trim()}</a>`;
+  const equipe = GARCOM || CAIXA;
+  $('tnav').innerHTML = (lnk('painel') ? flat(lnk('painel')) : '') + (equipe ? MENU.slice().sort((a, b) => (b[0] === 'Caixa') - (a[0] === 'Caixa')) : MENU).map(([t, ks]) => {
+    const as = ks.map(lnk).filter(Boolean);
+    return !as.length ? '' : equipe && t === 'Caixa' ? as.map(a => flat(a)).join('') : `<div class="dd"><button type="button" class="tn" aria-expanded="false">${t}${icon('chev')}</button><div class="dd-m" hidden>${as.map(item).join('')}</div></div>`;
+  }).join('');
+  if (!equipe) $('me').insertAdjacentHTML('beforebegin', `<div class="dd"><button type="button" class="top-ic" aria-expanded="false" aria-label="Ajustes">${icon('gear')}</button><div class="dd-m r" hidden>${['configuracoes', 'configuracoes/plano', 'chaves'].map(k => item(lnk(k))).join('')}${item($('navSuporte'))}</div></div>`);
+  $('me').innerHTML = `<button type="button" class="me-b" aria-expanded="false" aria-label="Minha conta"><span class="me-av"></span><span><b></b><small></small></span></button><div class="dd-m r" hidden><a href="index.html" target="_blank" rel="noopener">${icon('ext')}Ver o site</a><a href="entrar.html?tipo=loja">${icon('logout')}Sair</a></div>`;
+  function syncTop() { const m = $('me'); m.querySelector('.me-av').textContent = $('userAv').textContent; m.querySelector('b').textContent = $('userName').textContent; m.querySelector('small').textContent = equipe ? $('userRole').textContent : COMPANY.fant; }
+  function openDd(d) { document.querySelectorAll('.dd').forEach(x => { const on = x === d; x.querySelector('.dd-m').hidden = !on; x.querySelector('button').setAttribute('aria-expanded', on); }); }
+  document.querySelectorAll('.dd > button').forEach(b => b.addEventListener('click', () => openDd(b.getAttribute('aria-expanded') === 'true' ? null : b.parentElement)));
+  document.addEventListener('click', e => { if (!e.target.closest('.dd') || e.target.closest('.dd-m a')) openDd(null); });
+  document.addEventListener('keydown', e => { const b = e.key === 'Escape' && document.querySelector('.dd > button[aria-expanded="true"]'); if (b) { openDd(null); b.focus(); } });
 
   // menu no celular
   const setMenu = on => { document.body.classList.toggle('menu-open', on); $('menuBtn').setAttribute('aria-expanded', on); };

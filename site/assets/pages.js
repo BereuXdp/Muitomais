@@ -1,4 +1,4 @@
-// Muito Mais — comportamento compartilhado das páginas internas (planos, entrar)
+// Trokado — comportamento compartilhado das páginas internas (planos, entrar)
 (() => {
   document.documentElement.classList.add('js');
 
